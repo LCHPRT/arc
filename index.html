@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>Arc · Sport du matin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1216;--panel:#181c22;--line:#272d36;--ink:#eef1f4;--mute:#8d97a5;--acc:#ff5a36;--sup:#3ad0c0;--warn:#ffd23f;--strava:#fc4c02}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:.2px;margin:0;line-height:1.05}
+h1{font-size:34px}h2{font-size:24px;margin-bottom:10px}h3{font-size:19px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.hero{background:linear-gradient(150deg,#ff5a36 0%,#e2342a 60%,#b3202e 100%);border:0;color:#fff;padding:20px}
+.hero .mute{color:#ffe1d8}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+button,.btn{font:600 16px Barlow,sans-serif;border:0;border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;background:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.big{width:100%;min-height:58px;font-size:20px;background:#fff;color:#c42a22;border-radius:16px}
+.acc{background:var(--acc);color:#fff}.ghost{background:transparent;border:1px solid var(--line)}
+.strava{background:var(--strava);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:40px;font-size:15px;padding:0 14px;border-radius:99px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:12px}
+.day b{display:block;font:700 15px "Barlow Condensed",Barlow,sans-serif;margin-bottom:2px}
+.day.today{border-color:var(--acc)}.day.done{background:#1d3b37;border-color:var(--sup)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-top:4px}
+.t-hict{background:var(--acc)}.t-mob{background:var(--sup)}.t-soup{background:var(--warn)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi .num{font-size:38px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.heat i{height:18px;border-radius:4px;background:var(--line)}
+.heat i.l1{background:#2a6b63}.heat i.l2{background:var(--sup)}.heat i.fut{background:transparent;border:1px dashed var(--line)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:13px}
+.bar span{height:14px;border-radius:7px;background:var(--acc);display:block}
+.bar em{font-style:normal;text-align:right;white-space:nowrap}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Barlow,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw input{width:26px;height:26px;accent-color:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,18,22,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border-radius:0;min-height:64px;color:var(--mute);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button.on{color:var(--ink)}nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+.view{display:none}.view.on{display:block}
+/* lecteur */
+#player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+#player.on{display:flex}
+#player.rest{background:#0d1d1c}#player.prep{background:#1d1a0d}
+.ring{position:relative;width:min(74vw,330px);aspect-ratio:1;margin:8px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t .num{font-size:clamp(72px,24vw,112px)}
+#pName{font-size:clamp(28px,8vw,40px);text-align:center;margin-top:6px;text-wrap:balance}
+#pCue{text-align:center;color:var(--mute);max-width:440px;margin:8px auto 0;min-height:48px}
+.ctrl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:auto}
+.ctrl button{min-height:64px;font-size:18px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0}
+.prog span{display:block;height:100%;background:var(--acc);width:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.rpe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rpe button{min-height:46px;padding:0}.rpe button.on{background:var(--acc);color:#fff}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;display:none;max-width:90vw;text-align:center}
+.steps li{font-size:15px}
+.ok{color:var(--sup)}.err{color:#ff8a7a}
+a{color:var(--sup)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <!-- AUJOURD'HUI -->
+  <section id="v-home" class="view on">
+    <div class="row sp"><div><p class="mute small" id="hDate" style="margin:0"></p><h1>Ta séance du jour</h1></div></div>
+    <div class="card hero" id="todayCard"></div>
+    <div class="chips" id="altChips" aria-label="Choisir une autre séance"></div>
+    <div class="card">
+      <div class="row sp"><h3>Ta semaine</h3><span class="mute small" id="phaseLbl"></span></div>
+      <div class="week" id="weekGrid" style="margin-top:12px"></div>
+      <div class="row small mute" style="margin-top:10px;gap:14px">
+        <span><i class="dot t-hict"></i> Circuit</span><span><i class="dot t-mob"></i> Mobilité</span><span><i class="dot t-soup"></i> Souplesse</span>
+      </div>
+    </div>
+    <div class="card" id="testNudge" style="display:none"></div>
+  </section>
+
+  <!-- PROGRAMME -->
+  <section id="v-prog" class="view">
+    <h1>Le programme</h1>
+    <p class="mute">30 min chaque matin, 7 jours sur 7, pensé autour de tes deux sorties course du mardi et du vendredi.</p>
+    <div class="card">
+      <h3>D'où il vient</h3>
+      <p class="small"><b>Circuit (lun, mer, sam)</b> : le circuit à haute intensité au poids du corps de Klika &amp; Jordan publié dans l'<i>ACSM's Health &amp; Fitness Journal</i> (2013), le fameux "7-minute workout". 12 exercices, 30 s d'effort, 10 s de récup, enchaînés pour travailler tout le corps en alternant haut, bas et gainage. Les auteurs recommandent de le répéter 2 à 3 fois, 2 à 3 séances par semaine sur des jours non consécutifs. C'est ton bloc cardio + renfo pour la perte de poids.</p>
+      <p class="small"><b>Souplesse (jeu, dim)</b> : étirements statiques selon les recommandations ACSM (tenir 10 à 30 s jusqu'à une légère tension, quotidien = le plus efficace), avec des tenues qui montent jusqu'à 60 s, plus efficaces que 15 ou 30 s pour les ischios. Gros focus ischios pour ton "assis jambes tendues".</p>
+      <p class="small"><b>Mobilité (mar, ven)</b> : jours de course, donc séance douce. Mobilité dynamique hanches/chevilles et activation fessiers/gainage, comme un échauffement de coureur. Tu arrives frais à ta sortie de 11h.</p>
+    </div>
+    <div class="card">
+      <h3>Progression</h3>
+      <ul class="list small" id="phaseList"></ul>
+    </div>
+    <div class="card"><h3>Détail des séances</h3><div id="progDetail"></div></div>
+  </section>
+
+  <!-- SUIVI -->
+  <section id="v-stats" class="view">
+    <h1>Suivi</h1>
+    <div class="kpis" style="margin-top:14px" id="kpis"></div>
+    <div class="card"><div class="row sp"><h3>10 dernières semaines</h3><span class="small mute">lun → dim</span></div><div class="heat" id="heat" style="margin-top:12px"></div></div>
+    <div class="card"><h3>Minutes par semaine</h3><div class="bars" id="bars" style="margin-top:10px"></div></div>
+    <div class="card">
+      <div class="row sp"><h3>Tests (toutes les 4 semaines)</h3><button class="chip acc" id="addTest">+ Test</button></div>
+      <p class="small mute">Pompes max d'affilée, gainage max (s), et assis jambes tendues : distance doigts → orteils en cm (négatif si tu ne touches pas, positif si tu dépasses).</p>
+      <ul class="list small" id="testList"></ul>
+    </div>
+    <div class="card">
+      <div class="row sp"><h3>Poids</h3><button class="chip acc" id="addWeight">+ Pesée</button></div>
+      <ul class="list small" id="weightList"></ul>
+    </div>
+    <div class="card"><h3>Historique</h3><ul class="list small" id="histList"></ul></div>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section id="v-set" class="view">
+    <h1>Réglages</h1>
+    <div class="card">
+      <label for="sStart">Début du programme</label>
+      <input type="date" id="sStart">
+      <div class="sw"><span>Voix (annonce les exercices)</span><input type="checkbox" id="sVoice"></div>
+      <div class="sw"><span>Bips 3-2-1</span><input type="checkbox" id="sBeep"></div>
+      <div class="sw"><span>Vibrations</span><input type="checkbox" id="sVib"></div>
+      <div class="sw"><span>Envoi auto sur Strava à la fin</span><input type="checkbox" id="sAuto"></div>
+    </div>
+    <div class="card" id="stravaCard"></div>
+    <div class="card">
+      <h3>Sauvegarde</h3>
+      <p class="small mute">Tes données restent sur ton téléphone. Exporte de temps en temps pour ne rien perdre.</p>
+      <div class="row"><button id="exp">Exporter</button><label class="btn" style="display:flex;align-items:center;margin:0;color:var(--ink);background:var(--line)">Importer<input type="file" id="imp" accept="application/json" hidden></label></div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aujourd'hui</button>
+  <button data-v="prog"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg>Programme</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Suivi</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Réglages</button>
+</nav>
+
+<!-- LECTEUR -->
+<div id="player" role="dialog" aria-label="Séance en cours">
+  <div class="row sp"><button class="ghost" id="pQuit">Quitter</button><span class="mute small" id="pStep"></span><span class="num" id="pTotal" style="font-size:22px"></span></div>
+  <div class="prog"><span id="pBar"></span></div>
+  <p class="mute small" id="pBlock" style="text-align:center;margin:4px 0 0"></p>
+  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#272d36" stroke-width="7" fill="none"/><circle id="pArc" cx="50" cy="50" r="45" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0"/></svg>
+    <div class="t"><span class="num" id="pTime">0</span><span class="mute small" id="pKind"></span></div></div>
+  <h2 id="pName"></h2>
+  <p id="pCue"></p>
+  <p class="small mute" id="pNext" style="text-align:center"></p>
+  <div class="ctrl"><button id="pPrev">◀ Retour</button><button class="acc" id="pPlay">Pause</button><button id="pSkip">Passer ▶</button></div>
+</div>
+
+<!-- FIN DE SÉANCE / FORMULAIRES -->
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ---------- DONNÉES DU PROGRAMME ---------- */
+const EX = {
+  // réveil
+  marche:{n:"Marche sur place + moulinets",c:"Monte les genoux tranquille, grands cercles de bras vers l'arrière."},
+  hanches:{n:"Cercles de hanches",c:"Mains sur les hanches, grands cercles lents. Change de sens à mi-temps."},
+  squatlent:{n:"Squats lents",c:"Descends doucement, talons au sol, poitrine fière. Amplitude qui grandit à chaque rép."},
+  chatvache:{n:"Chat-vache",c:"À quatre pattes : dos rond en expirant, dos creux en inspirant. Lent."},
+  fenteciel:{n:"Fente arrière + bras au ciel",c:"Alterne les jambes, tends les bras au-dessus de la tête pour ouvrir le devant de hanche."},
+  jjlent:{n:"Jumping jacks doux",c:"Rythme léger pour finir de monter le cardio."},
+  // circuit Klika & Jordan
+  jj:{n:"Jumping jacks",c:"Bras et jambes en même temps, rythme soutenu.",h:"Variante : jacks avec squat au milieu."},
+  chaise:{n:"Chaise contre le mur",c:"Dos au mur, cuisses parallèles au sol, genoux au-dessus des chevilles.",h:"Variante : sur une jambe 15 s par côté."},
+  pompes:{n:"Pompes",c:"Corps gainé de la tête aux talons. Sur les genoux si besoin pour garder la technique.",h:"Variante : pieds sur le banc."},
+  crunch:{n:"Crunchs",c:"Bas du dos au sol, décolle les épaules en expirant, menton loin de la poitrine.",h:"Variante : crunchs bicyclette."},
+  stepup:{n:"Montées sur banc",c:"Monte sur le banc en poussant dans le talon, alterne les jambes.",h:"Variante : montée + genou haut."},
+  squat:{n:"Squats",c:"Pieds largeur d'épaules, fesses en arrière, remonte fort.",h:"Variante : squats sautés."},
+  dips:{n:"Dips sur banc",c:"Mains au bord du banc, coudes vers l'arrière, descends à 90°.",h:"Variante : jambes tendues."},
+  planche:{n:"Planche",c:"Sur les avant-bras, bassin aligné, serre fessiers et abdos.",h:"Variante : touches d'épaules."},
+  genoux:{n:"Montées de genoux",c:"Course sur place, genoux à hauteur de hanches, bras actifs.",h:"Variante : sprint sur place."},
+  fentes:{n:"Fentes alternées",c:"Grand pas devant, genou arrière proche du sol, buste droit.",h:"Variante : fentes sautées."},
+  pomprot:{n:"Pompes + rotation",c:"Une pompe puis rotation en planche latérale bras tendu, alterne les côtés.",h:"Variante : tiens 2 s en haut."},
+  latG:{n:"Planche latérale gauche",c:"Sur l'avant-bras gauche, corps aligné, hanches hautes.",h:"Variante : jambe du dessus levée."},
+  latD:{n:"Planche latérale droite",c:"Sur l'avant-bras droit, corps aligné, hanches hautes.",h:"Variante : jambe du dessus levée."},
+  // mobilité
+  chev:{n:"Rotations de chevilles",c:"Debout ou assis, grands cercles lents dans les deux sens.",side:1},
+  balAV:{n:"Balancier avant-arrière",c:"Main au mur, la jambe balance librement, amplitude progressive.",side:1},
+  balLat:{n:"Balancier latéral",c:"Face au mur, la jambe balance devant toi de gauche à droite.",side:1},
+  n9090:{n:"Transitions 90/90",c:"Assis, jambes à 90°, bascule les genoux d'un côté à l'autre sans les mains si tu peux."},
+  sqprof:{n:"Squat profond tenu",c:"Descends au plus bas, talons au sol, coudes qui poussent les genoux. Tiens-toi à un meuble si besoin."},
+  wgs:{n:"World's greatest stretch",c:"Fente, main au sol, coude vers la cheville puis ouvre le bras vers le ciel. Alterne doucement.",side:1},
+  pont:{n:"Pont fessier",c:"Allongé, pieds proches des fesses, monte le bassin en serrant les fessiers, 2 s en haut."},
+  deadbug:{n:"Dead bug",c:"Dos plaqué au sol, bras et jambe opposés s'allongent lentement."},
+  birddog:{n:"Bird dog",c:"À quatre pattes, bras et jambe opposés tendus, bassin stable. Alterne."},
+  planche2:{n:"Planche",c:"Gainage tranquille, respiration calme."},
+  openbook:{n:"Open book (thoracique)",c:"Allongé sur le côté, genoux pliés, ouvre le bras du dessus vers l'autre côté.",side:1},
+  respi:{n:"Respiration allongée",c:"Sur le dos, jambes sur le ballon ou pliées. Inspire 4 s par le nez, expire 6 s."},
+  elastique:{n:"Passages d'épaules à l'élastique",c:"Élastique tenu large, passe-le devant puis derrière la tête, bras tendus."},
+  // souplesse
+  ischio:{n:"Ischios allongé à l'élastique",c:"Sur le dos, élastique sous le pied, jambe tendue vers le plafond. Tire jusqu'à la tension, pas la douleur.",side:1},
+  pince:{n:"Pince assise",c:"Assis jambes tendues, dos long, bascule depuis les hanches. Genoux légèrement fléchis si ça tire trop.",},
+  fbasse:{n:"Fente basse (fléchisseurs de hanche)",c:"Genou arrière au sol sur le tapis, avance le bassin, serre le fessier arrière.",side:1},
+  pigeon:{n:"Figure 4 (fessiers)",c:"Sur le dos, cheville sur le genou opposé, tire la cuisse vers toi.",side:1},
+  papillon:{n:"Papillon (adducteurs)",c:"Assis, plantes de pieds collées, dos droit, laisse descendre les genoux."},
+  mollet:{n:"Mollet contre le mur",c:"Mains au mur, jambe arrière tendue talon au sol.",side:1},
+  quadri:{n:"Quadriceps allongé sur le côté",c:"Attrape la cheville du dessus, genoux alignés, bassin vers l'avant.",side:1},
+  enfant:{n:"Posture de l'enfant",c:"Fesses vers les talons, bras loin devant, respire dans le dos."},
+  ballon:{n:"Ouverture sur le ballon",c:"Allongé dos sur le gros ballon, bras ouverts, laisse la poitrine s'ouvrir."},
+  torsion:{n:"Torsion allongée",c:"Sur le dos, genou qui passe de l'autre côté, épaules au sol.",side:1},
+  ischioDebout:{n:"Ischios debout",c:"Talon posé sur le banc, jambe tendue, bascule le buste dos droit.",side:1},
+};
+const WARMUP=["marche","hanches","squatlent","chatvache","fenteciel","jjlent"];
+const HICT=["jj","chaise","pompes","crunch","stepup","squat","dips","planche","genoux","fentes","pomprot","lat"];
+const TYPES={
+  hict:{t:"Circuit HICT",sub:"Cardio + renfo tout le corps",sport:"HighIntensityIntervalTraining",cls:"t-hict"},
+  mob:{t:"Mobilité coureur",sub:"Doux, avant ta course de 11h",sport:"Workout",cls:"t-mob"},
+  soup:{t:"Souplesse",sub:"Étirements, focus ischios",sport:"Workout",cls:"t-soup"},
+};
+// 0=dim ... 6=sam
+const PLAN={0:"soup",1:"hict",2:"mob",3:"hict",4:"soup",5:"mob",6:"hict"};
+const DAYS=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+const PHASES=[
+  {w:"Sem. 1-2",n:"Prise en main",d:"Circuit 2 tours, étirements tenus 40 s."},
+  {w:"Sem. 3-6",n:"Montée",d:"Circuit 3 tours, étirements tenus 45 s."},
+  {w:"Sem. 7+",n:"Intensité",d:"Circuit 3 tours avec variantes plus dures, étirements tenus 45 s, et 60 s pour les ischios."},
+];
+function phaseOf(date){const s=new Date(state.start+"T00:00");const w=Math.floor((startOfDay(date)-s)/864e5/7);return w<2?0:w<6?1:2}
+
+function W(k,dur,kind="work",block="",suffix=""){const e=EX[k];return{name:e.n+suffix,cue:e.c,h:e.h,dur,kind,block}}
+function sided(k,dur,block){return[W(k,dur,"work",block," · gauche"),W(k,dur,"work",block," · droite")]}
+function warm(){return WARMUP.map(k=>W(k,30,"work","Réveil"))}
+function build(type,phase){
+  const s=[];s.push({name:"Prépare-toi",cue:"Mets-toi sur le tapis, on commence par réveiller le corps.",dur:8,kind:"prep",block:"Départ"});
+  if(type==="hict"){
+    s.push(...warm());
+    const rounds=phase===0?2:3;
+    for(let r=1;r<=rounds;r++){
+      const b="Circuit · tour "+r+"/"+rounds;
+      HICT.forEach((k,i)=>{
+        if(k==="lat"){s.push(W("latG",15,"work",b),W("latD",15,"work",b))}
+        else{const x=W(k,30,"work",b);if(phase===2&&x.h)x.cue=x.h+" "+x.cue;s.push(x)}
+        if(i<HICT.length-1)s.push({name:"Récup",dur:10,kind:"rest",block:b});
+      });
+      if(r<rounds)s.push({name:"Récup entre les tours",cue:"Marche, respire, bois une gorgée.",dur:45,kind:"rest",block:b});
+    }
+    const b="Retour au calme";
+    if(phase===0){s.push(...sided("ischio",45,b),...sided("fbasse",40,b),...sided("mollet",30,b),...sided("pigeon",40,b),W("pince",60,"work",b),W("enfant",45,"work",b),W("papillon",45,"work",b))}
+    else{s.push(...sided("ischio",30,b),...sided("fbasse",25,b),W("pince",40,"work",b))}
+  }else if(type==="mob"){
+    s.push(...warm());
+    const b="Mobilité";
+    s.push(...sided("chev",30,b),...sided("balAV",30,b),...sided("balLat",30,b),W("n9090",60,"work",b),W("sqprof",45,"work",b),{name:"Relâche",dur:15,kind:"rest",block:b},W("sqprof",45,"work",b),...sided("wgs",45,b),...sided("openbook",40,b),W("elastique",45,"work",b),...sided("fbasse",40,b),...sided("ischioDebout",30,b),W("papillon",45,"work",b));
+    const c="Activation";
+    s.push(W("pont",40,"work",c),{name:"Récup",dur:15,kind:"rest",block:c},W("pont",40,"work",c),W("deadbug",45,"work",c),W("birddog",45,"work",c),{name:"Récup",dur:15,kind:"rest",block:c},W("deadbug",45,"work",c),W("birddog",45,"work",c),W("planche2",phase===0?30:45,"work",c),{name:"Récup",dur:15,kind:"rest",block:c},W("planche2",phase===0?30:45,"work",c));
+    s.push(...sided("mollet",30,"Fin"),W("respi",90,"work","Fin"));
+  }else{
+    s.push(...warm());
+    const h=[40,45,45][phase], hk=[40,45,60][phase], b="Souplesse";
+    const seq=[["ischio",1],["fbasse",1],["pigeon",1],["mollet",1],["quadri",1],["torsion",1]];
+    for(let set=1;set<=2;set++){
+      const bb=b+" · série "+set+"/2";
+      seq.forEach(([k])=>s.push(...sided(k,k==="ischio"?hk:h,bb)));
+      s.push(W("pince",hk,"work",bb),W("papillon",h,"work",bb));
+      if(set===1)s.push({name:"Relâche",cue:"Secoue les jambes, respire.",dur:20,kind:"rest",block:bb});
+    }
+    s.push(W("ballon",60,"work","Fin"),W("enfant",60,"work","Fin"),W("respi",60,"work","Fin"));
+  }
+  // transitions courtes entre deux "work" consécutifs (temps pour changer de position)
+  const out=[];s.forEach((x,i)=>{out.push(x);const n=s[i+1];if(n&&x.kind==="work"&&n.kind==="work"&&!x.block.startsWith("Circuit"))out.push({name:"Change",dur:type==="soup"?6:5,kind:"rest",block:x.block})});
+  return out;
+}
+const total=steps=>steps.reduce((a,x)=>a+x.dur,0);
+
+/* ---------- ÉTAT ---------- */
+const KEY="arc.v1";
+const today0=()=>startOfDay(new Date());
+function startOfDay(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
+function ymd(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+function mondayOf(d){const x=startOfDay(d);const g=(x.getDay()+6)%7;x.setDate(x.getDate()-g);return x}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state)state={start:ymd(mondayOf(new Date())),settings:{voice:true,beep:true,vib:true,auto:false},history:[],tests:[],weights:[],strava:{}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("Stockage indisponible")}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>{s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m+":"+String(r).padStart(2,"0")};
+const fr=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+let chosen=null;
+
+/* ---------- NAV ---------- */
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;show(b.dataset.v)});
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));render();scrollTo(0,0)}
+
+/* ---------- ACCUEIL ---------- */
+function doneOn(d){const k=ymd(d);return state.history.filter(h=>h.date===k)}
+function renderHome(){
+  const now=new Date(),type=chosen||PLAN[now.getDay()],ph=phaseOf(now),st=build(type,ph),T=TYPES[type];
+  $("hDate").textContent=now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const done=doneOn(now).length>0;
+  const blocks=[...new Set(st.filter(x=>x.kind!=="prep").map(x=>x.block.split(" · ")[0]))];
+  $("todayCard").innerHTML=`<span class="tag">${esc(PHASES[ph].n)}${chosen?" · au choix":""}</span>
+    <h1 style="margin:12px 0 4px;font-size:42px">${T.t}</h1><p class="mute" style="margin:0 0 14px">${T.sub} · ${Math.round(total(st)/60)} min</p>
+    <p class="small" style="margin:0 0 16px">${blocks.map(esc).join(" → ")}</p>
+    ${done?`<p class="small" style="margin:0 0 12px"><b>Déjà faite aujourd'hui, bien joué.</b></p>`:""}
+    <button class="big" id="go">${done?"Refaire la séance":"Lancer la séance"}</button>`;
+  $("go").onclick=()=>startSession(type,ph);
+  $("altChips").innerHTML=[["","Prévue"],["hict","Circuit"],["mob","Mobilité"],["soup","Souplesse"]].map(([k,l])=>`<button class="chip ${((chosen||"")===k)?"on":""}" data-k="${k}">${l}</button>`).join("");
+  $("phaseLbl").textContent=PHASES[ph].w+" · "+PHASES[ph].n;
+  const m=mondayOf(now);let g="";
+  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const t=PLAN[d.getDay()];const isT=ymd(d)===ymd(now);const dn=doneOn(d).length;
+    g+=`<div class="day ${isT?"today":""} ${dn?"done":""}"><b>${DAYS[d.getDay()]}</b>${d.getDate()}<br><i class="dot ${TYPES[t].cls}"></i></div>`}
+  $("weekGrid").innerHTML=g;
+  const last=state.tests.at(-1),need=!last||(today0()-new Date(last.date+"T00:00"))/864e5>=28;
+  $("testNudge").style.display=need?"block":"none";
+  $("testNudge").innerHTML=`<div class="row sp"><div><h3>C'est l'heure d'un test</h3><p class="small mute" style="margin:4px 0 0">Pompes max, gainage max, souplesse. 3 min, pour voir tes progrès.</p></div><button class="acc" id="tNow">Saisir</button></div>`;
+  if(need)$("tNow").onclick=testForm;
+}
+$("altChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;chosen=b.dataset.k||null;renderHome()});
+
+/* ---------- PROGRAMME ---------- */
+function renderProg(){
+  const ph=phaseOf(new Date());
+  $("phaseList").innerHTML=PHASES.map((p,i)=>`<li><span><b>${p.w} · ${p.n}</b><br><span class="mute">${p.d}</span></span>${i===ph?'<span class="ok">en cours</span>':""}</li>`).join("");
+  $("progDetail").innerHTML=Object.keys(TYPES).map(k=>{const st=build(k,ph);const items=[];let last="";
+    st.forEach(x=>{if(x.kind!=="work")return;const nm=x.name.replace(/ · (gauche|droite)$/,"");const b=x.block.replace(/ · .*/,"");const key=b+nm;if(items.some(i=>i.key===key))return;items.push({key,b,nm,dur:x.dur})});
+    let html=`<h3 style="margin-top:14px">${TYPES[k].t} <span class="mute small">· ${Math.round(total(st)/60)} min</span></h3><ul class="list small steps">`;
+    items.forEach(i=>{if(i.b!==last){html+=`<li style="border:0;padding-bottom:0"><b class="mute">${esc(i.b)}</b></li>`;last=i.b}html+=`<li><span>${esc(i.nm)}</span><span class="mute">${i.dur} s</span></li>`});
+    return html+"</ul>"}).join("");
+}
+
+/* ---------- LECTEUR ---------- */
+let P=null,ac=null,wake=null;
+function beep(f=880,d=.12){if(!state.settings.beep)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){if(!state.settings.voice||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function vib(p){if(state.settings.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+async function lock(){try{if("wakeLock" in navigator)wake=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(P&&!P.paused&&document.visibilityState==="visible")lock()});
+function startSession(type,ph){
+  const steps=build(type,ph);
+  P={type,ph,steps,i:0,left:steps[0].dur,paused:false,started:new Date(),active:0,last:Date.now()};
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  $("player").classList.add("on");lock();enter(0);P.timer=setInterval(tick,200);
+}
+function enter(i){
+  P.i=i;const s=P.steps[i];P.left=s.dur;P.said3=false;
+  const pl=$("player");pl.classList.toggle("rest",s.kind==="rest");pl.classList.toggle("prep",s.kind==="prep");
+  $("pArc").setAttribute("stroke",s.kind==="rest"?"#3ad0c0":s.kind==="prep"?"#ffd23f":"#ff5a36");
+  $("pName").textContent=s.name;$("pCue").textContent=s.cue||"";$("pBlock").textContent=s.block;
+  $("pKind").textContent=s.kind==="rest"?"récup":s.kind==="prep"?"départ":"effort";
+  const n=P.steps.slice(i+1).find(x=>x.kind==="work");$("pNext").textContent=n?"Ensuite : "+n.name:"Dernier effort !";
+  const works=P.steps.filter(x=>x.kind==="work").length,wi=P.steps.slice(0,i+1).filter(x=>x.kind==="work").length;
+  $("pStep").textContent=wi+" / "+works;
+  if(s.kind==="work"){say(s.name);vib(200);beep(1046,.25)}
+  else if(s.kind==="rest"&&s.dur>=10&&n){say((s.dur>=30?s.name+". ":"")+"Ensuite, "+n.name)}
+  else if(s.kind==="prep")say("C'est parti pour "+TYPES[P.type].t);
+  draw();
+}
+function tick(){
+  const now=Date.now(),dt=(now-P.last)/1000;P.last=now;if(P.paused)return;
+  P.left-=dt;P.active+=dt;
+  if(P.left<=3.05&&!P.said3&&P.steps[P.i].dur>=8){P.said3=true;[0,1000,2000].forEach(t=>setTimeout(()=>{if(P&&!P.paused)beep(660)},t))}
+  if(P.left<=0){if(P.i+1>=P.steps.length)return finish();enter(P.i+1)}
+  draw();
+}
+function draw(){
+  const s=P.steps[P.i];$("pTime").textContent=Math.max(0,Math.ceil(P.left));
+  $("pArc").setAttribute("stroke-dashoffset",282.74*(1-Math.max(0,P.left)/s.dur));
+  const done=total(P.steps.slice(0,P.i))+(s.dur-P.left),T=total(P.steps);
+  $("pBar").style.width=(100*done/T)+"%";$("pTotal").textContent=fmt(Math.max(0,T-done));
+}
+$("pPlay").onclick=()=>{P.paused=!P.paused;$("pPlay").textContent=P.paused?"Reprendre":"Pause";P.last=Date.now();if(!P.paused)lock()};
+$("pSkip").onclick=()=>{if(P.i+1>=P.steps.length)finish();else enter(P.i+1)};
+$("pPrev").onclick=()=>{if(P.left<P.steps[P.i].dur-2)enter(P.i);else if(P.i>0)enter(P.i-1)};
+$("pQuit").onclick=()=>{const frac=total(P.steps.slice(0,P.i))/total(P.steps);
+  sheet(`<h2>Arrêter la séance ?</h2><p class="mute">Tu en es à ${Math.round(frac*100)} %.</p><div class="row"><button class="acc" id="qSave">Arrêter et enregistrer</button><button id="qDrop">Abandonner</button><button class="ghost" id="qBack">Continuer</button></div>`);
+  P.paused=true;$("pQuit").blur();
+  $("qSave").onclick=()=>{closeSheet();finish(true)};$("qDrop").onclick=()=>{closeSheet();stop()};$("qBack").onclick=()=>{closeSheet();P.paused=false;P.last=Date.now()}};
+function stop(){clearInterval(P.timer);try{wake&&wake.release()}catch(e){}wake=null;try{speechSynthesis.cancel()}catch(e){}$("player").classList.remove("on");$("player").className="";P=null;render()}
+function finish(partial){
+  const p=P;clearInterval(p.timer);say(partial?"Séance enregistrée":"Séance terminée. Bravo !");vib([200,100,200]);beep(1318,.4);
+  const dur=Math.round((Date.now()-p.started)/1000);
+  const rec={id:Date.now(),date:ymd(p.started),start:p.started.toISOString(),type:p.type,phase:p.ph,title:TYPES[p.type].t,dur,partial:!!partial,rpe:null,note:"",strava:null};
+  stop();
+  let rpe=6;
+  sheet(`<h2>${partial?"Séance enregistrée":"Bien joué !"}</h2><p class="mute">${esc(rec.title)} · ${fmt(dur)}</p>
+   <label>Ressenti de l'effort (RPE, 1 = très facile, 10 = max)</label><div class="rpe" id="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}" class="${n===rpe?"on":""}">${n}</button>`).join("")}</div>
+   <label for="fNote">Note (optionnel)</label><textarea id="fNote" rows="2" placeholder="Ex : pompes plus faciles, ischios moins raides"></textarea>
+   <div class="row" style="margin-top:16px"><button class="acc" id="fSave" style="flex:1">Enregistrer</button>${state.strava.refresh?`<button class="strava" id="fStrava" style="flex:1">Enregistrer + Strava</button>`:""}</div>`);
+  $("rpe").onclick=e=>{const b=e.target.closest("button");if(!b)return;rpe=+b.dataset.n;[...$("rpe").children].forEach(x=>x.classList.toggle("on",x===b))};
+  const commit=async send=>{rec.rpe=rpe;rec.note=$("fNote").value.trim();state.history.push(rec);save();closeSheet();render();if(send)await pushStrava(rec)};
+  $("fSave").onclick=()=>commit(state.settings.auto&&!!state.strava.refresh);
+  if($("fStrava"))$("fStrava").onclick=()=>commit(true);
+}
+
+/* ---------- FEUILLES ---------- */
+function sheet(h){$("sheet").innerHTML=h;$("modal").classList.add("on")}
+function closeSheet(){$("modal").classList.remove("on")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal"&&!P)closeSheet()});
+function testForm(){
+  sheet(`<h2>Nouveau test</h2><label for="tDate">Date</label><input type="date" id="tDate" value="${ymd(new Date())}">
+  <label for="tPush">Pompes max d'affilée</label><input type="number" inputmode="numeric" id="tPush">
+  <label for="tPlank">Gainage planche max (secondes)</label><input type="number" inputmode="numeric" id="tPlank">
+  <label for="tReach">Assis jambes tendues : doigts → orteils (cm, négatif si tu ne touches pas)</label><input type="number" inputmode="decimal" id="tReach">
+  <div class="row" style="margin-top:16px"><button class="acc" id="tOk" style="flex:1">Enregistrer</button><button class="ghost" id="tNo">Annuler</button></div>`);
+  $("tNo").onclick=closeSheet;
+  $("tOk").onclick=()=>{const n=id=>{const v=$(id).value;return v===""?null:+v};state.tests.push({date:$("tDate").value||ymd(new Date()),push:n("tPush"),plank:n("tPlank"),reach:n("tReach")});state.tests.sort((a,b)=>a.date.localeCompare(b.date));save();closeSheet();render();toast("Test enregistré")};
+}
+function weightForm(){
+  sheet(`<h2>Pesée</h2><label for="wDate">Date</label><input type="date" id="wDate" value="${ymd(new Date())}"><label for="wKg">Poids (kg)</label><input type="number" step="0.1" inputmode="decimal" id="wKg">
+  <div class="row" style="margin-top:16px"><button class="acc" id="wOk" style="flex:1">Enregistrer</button><button class="ghost" id="wNo">Annuler</button></div>`);
+  $("wNo").onclick=closeSheet;
+  $("wOk").onclick=()=>{const kg=parseFloat($("wKg").value);if(!kg)return toast("Indique un poids");state.weights.push({date:$("wDate").value||ymd(new Date()),kg});state.weights.sort((a,b)=>a.date.localeCompare(b.date));save();closeSheet();render()};
+}
+$("addTest").onclick=testForm;$("addWeight").onclick=weightForm;
+
+/* ---------- SUIVI ---------- */
+function streak(){let n=0;const d=today0();if(!doneOn(d).length)d.setDate(d.getDate()-1);while(doneOn(d).length){n++;d.setDate(d.getDate()-1)}return n}
+function renderStats(){
+  const H=state.history,mon=mondayOf(new Date()),wk=H.filter(h=>new Date(h.date+"T00:00")>=mon);
+  const ym=ymd(new Date()).slice(0,7),month=H.filter(h=>h.date.startsWith(ym));
+  const k=[["Cette semaine",new Set(wk.map(h=>h.date)).size+"/7","jours actifs"],["Série",streak(),"jours d'affilée"],["Ce mois-ci",Math.round(month.reduce((a,h)=>a+h.dur,0)/60),"minutes"],["Au total",H.length,"séances"]];
+  $("kpis").innerHTML=k.map(([a,b,c])=>`<div class="kpi"><div class="small mute">${a}</div><div class="num">${b}</div><div class="small mute">${c}</div></div>`).join("");
+  const s=new Date(mon);s.setDate(s.getDate()-63);let h="";const t=today0();
+  for(let i=0;i<70;i++){const d=new Date(s);d.setDate(s.getDate()+i);const n=doneOn(d).length;h+=`<i class="${d>t?"fut":n>1?"l2":n?"l2":""}" title="${ymd(d)}"></i>`}
+  $("heat").innerHTML=h;
+  const weeks=[];for(let i=7;i>=0;i--){const a=new Date(mon);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);weeks.push({a,m:H.filter(x=>{const d=new Date(x.date+"T00:00");return d>=a&&d<b}).reduce((s,x)=>s+x.dur,0)/60})}
+  const mx=Math.max(210,...weeks.map(w=>w.m));
+  $("bars").innerHTML=weeks.map(w=>`<div class="bar"><span class="mute" style="background:none;height:auto">${w.a.getDate()}/${w.a.getMonth()+1}</span><div><span style="width:${(100*w.m/mx).toFixed(1)}%"></span></div><em>${Math.round(w.m)} min</em></div>`).join("")+`<p class="small mute" style="margin:6px 0 0">Objectif : 210 min (7 × 30).</p>`;
+  const T=state.tests,f=T[0];
+  const dlt=(a,b,u)=>a==null||b==null||T.length<2?"":` <span class="${b-a>=0?"ok":"err"}">(${b-a>=0?"+":""}${Math.round((b-a)*10)/10}${u})</span>`;
+  $("testList").innerHTML=T.length?T.slice().reverse().map(x=>`<li><span>${fr(x.date)}</span><span>${x.push??"–"} pompes${dlt(f.push,x.push,"")} · ${x.plank??"–"} s${dlt(f.plank,x.plank," s")} · ${x.reach??"–"} cm${dlt(f.reach,x.reach," cm")}</span></li>`).join(""):`<li class="mute">Aucun test. Fais le premier pour avoir ton point de départ.</li>`;
+  const Wt=state.weights;
+  $("weightList").innerHTML=Wt.length?Wt.slice().reverse().slice(0,8).map(x=>`<li><span>${fr(x.date)}</span><span>${x.kg} kg${Wt.length>1?` <span class="${x.kg-Wt[0].kg<=0?"ok":"err"}">(${x.kg-Wt[0].kg>0?"+":""}${(x.kg-Wt[0].kg).toFixed(1)})</span>`:""}</span></li>`).join(""):`<li class="mute">Pas encore de pesée. Une par semaine, même jour, même heure, c'est le plus fiable.</li>`;
+  $("histList").innerHTML=H.length?H.slice().reverse().slice(0,40).map(x=>`<li><span><i class="dot ${TYPES[x.type].cls}"></i> <b>${esc(x.title)}</b>${x.partial?" (partielle)":""}<br><span class="mute">${fr(x.date)} · ${fmt(x.dur)}${x.rpe?" · RPE "+x.rpe:""}${x.note?" · "+esc(x.note):""}</span></span><span>${x.strava?`<a href="https://www.strava.com/activities/${encodeURIComponent(x.strava)}" target="_blank" rel="noopener">Strava</a>`:state.strava.refresh?`<button class="chip strava" data-up="${x.id}">Envoyer</button>`:""}</span></li>`).join(""):`<li class="mute">Ta première séance apparaîtra ici.</li>`;
+}
+$("histList").addEventListener("click",async e=>{const b=e.target.closest("[data-up]");if(!b)return;const r=state.history.find(h=>h.id==b.dataset.up);b.disabled=true;b.textContent="…";await pushStrava(r);render()});
+
+/* ---------- STRAVA ---------- */
+const REDIR=location.origin+location.pathname;
+function renderStrava(){
+  const S=state.strava,c=$("stravaCard");
+  if(S.refresh){c.innerHTML=`<div class="row sp"><h3>Strava</h3><span class="ok small">connecté${S.name?" · "+esc(S.name):""}</span></div><p class="small mute">Les séances partent en activité HIIT (circuit) ou "Entraînement" (mobilité, souplesse).</p><button class="ghost" id="sOff">Déconnecter</button>`;$("sOff").onclick=()=>{state.strava={clientId:S.clientId,secret:S.secret};save();render()};return}
+  c.innerHTML=`<h3>Connecter Strava</h3>
+  <ol class="small" style="padding-left:20px">
+   <li>Sur ordi ou téléphone, va sur <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> et crée une application (nom : Arc, catégorie : Training).</li>
+   <li>Dans <b>Authorization Callback Domain</b>, mets exactement : <code>${esc(location.hostname||"ton-domaine")}</code></li>
+   <li>Copie le <b>Client ID</b> et le <b>Client Secret</b> ici.</li></ol>
+  <label for="cId">Client ID</label><input id="cId" inputmode="numeric" value="${esc(S.clientId||"")}">
+  <label for="cSec">Client Secret</label><input id="cSec" value="${esc(S.secret||"")}" autocomplete="off">
+  <button class="strava" id="cGo" style="width:100%;margin-top:14px">Se connecter avec Strava</button>
+  <p class="small mute" id="cMsg"></p>`;
+  $("cGo").onclick=()=>{const id=$("cId").value.trim(),sec=$("cSec").value.trim();if(!id||!sec)return toast("Remplis l'ID et le secret");
+    state.strava={clientId:id,secret:sec};save();
+    location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:id,redirect_uri:REDIR,response_type:"code",approval_prompt:"auto",scope:"activity:write,read",state:"arc"})};
+}
+async function tokenReq(params){
+  const r=await fetch("https://www.strava.com/oauth/token",{method:"POST",body:new URLSearchParams({client_id:state.strava.clientId,client_secret:state.strava.secret,...params})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("Erreur "+r.status));
+  Object.assign(state.strava,{access:j.access_token,refresh:j.refresh_token,expires:j.expires_at});if(j.athlete)state.strava.name=j.athlete.firstname;save();
+}
+async function access(){const S=state.strava;if(!S.access||Date.now()/1000>S.expires-120)await tokenReq({grant_type:"refresh_token",refresh_token:S.refresh});return state.strava.access}
+function localIso(d){const x=new Date(d),p=n=>String(n).padStart(2,"0");return x.getFullYear()+"-"+p(x.getMonth()+1)+"-"+p(x.getDate())+"T"+p(x.getHours())+":"+p(x.getMinutes())+":"+p(x.getSeconds())}
+async function pushStrava(rec){
+  if(!state.strava.refresh){toast("Connecte Strava dans Réglages");return}
+  toast("Envoi sur Strava…");
+  try{
+    const tok=await access();
+    const desc=[`${rec.title} · ${PHASES[rec.phase||0].n}${rec.partial?" (partielle)":""}`,rec.rpe?`Ressenti : ${rec.rpe}/10`:"",rec.note,"Programme Arc · sport du matin"].filter(Boolean).join("\n");
+    const send=sport=>fetch("https://www.strava.com/api/v3/activities",{method:"POST",headers:{Authorization:"Bearer "+tok},body:new URLSearchParams({name:rec.title+" du matin",sport_type:sport,start_date_local:localIso(rec.start),elapsed_time:String(rec.dur),description:desc})});
+    let r=await send(TYPES[rec.type].sport);
+    if(r.status===400&&TYPES[rec.type].sport!=="Workout")r=await send("Workout");
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.message||("Erreur "+r.status));
+    rec.strava=String(j.id);save();toast("Envoyé sur Strava");render();
+  }catch(e){toast("Strava : "+(e.message==="Failed to fetch"?"pas de réseau ou accès bloqué":e.message))}
+}
+(async()=>{const q=new URLSearchParams(location.search);if(q.get("state")!=="arc")return;history.replaceState(null,"",REDIR);
+  if(q.get("error"))return toast("Connexion Strava annulée");
+  if(!(q.get("scope")||"").includes("activity:write"))return toast("Coche bien l'autorisation d'envoyer des activités");
+  try{await tokenReq({grant_type:"authorization_code",code:q.get("code")});toast("Strava connecté !");show("set")}catch(e){toast("Strava : "+e.message)}})();
+
+/* ---------- RÉGLAGES ---------- */
+function renderSet(){
+  $("sStart").value=state.start;const S=state.settings;$("sVoice").checked=S.voice;$("sBeep").checked=S.beep;$("sVib").checked=S.vib;$("sAuto").checked=S.auto;renderStrava();
+}
+$("sStart").onchange=e=>{if(e.target.value){state.start=e.target.value;save();toast("Date de début mise à jour")}};
+[["sVoice","voice"],["sBeep","beep"],["sVib","vib"],["sAuto","auto"]].forEach(([id,k])=>$(id).onchange=e=>{state.settings[k]=e.target.checked;save()});
+$("exp").onclick=()=>{const b=new Blob([JSON.stringify({...state,strava:{}},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="arc-sauvegarde-"+ymd(new Date())+".json";document.body.appendChild(a);a.click();a.remove()};
+$("imp").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.history))throw 0;state={...state,...j,strava:state.strava};save();render();toast("Import réussi")}catch(x){toast("Fichier invalide")}};
+
+function render(){renderHome();renderProg();renderStats();renderSet()}
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.__arc={build,total,state:()=>state,startSession};
+}
+</script>
+</body>
+</html>
