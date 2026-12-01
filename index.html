@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1216;--panel:#181c22;--line:#272d36;--ink:#eef1f4;--mute:#8d97a5;--acc:#ff5a36;--sup:#3ad0c0;--warn:#ffd23f;--strava:#fc4c02}
+:root{--fig:#d9dee5;--rgt:#ff5a36;--rgt2:#a8402a;--lft:#3ad0c0;--lft2:#24877d;--far:#6f7a88;--prop:#323a46;--bg:#0f1216;--panel:#181c22;--line:#272d36;--ink:#eef1f4;--mute:#8d97a5;--acc:#ff5a36;--sup:#3ad0c0;--warn:#ffd23f;--strava:#fc4c02}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
@@ -64,11 +64,16 @@ nav button.on{color:var(--ink)}nav svg{width:24px;height:24px;stroke:currentColo
 #player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
 #player.on{display:flex}
 #player.rest{background:#0d1d1c}#player.prep{background:#1d1a0d}
-.ring{position:relative;width:min(74vw,330px);aspect-ratio:1;margin:8px auto}
+.ring{position:relative;width:min(78vw,42vh,340px);aspect-ratio:1;margin:4px auto}
+.ring .fig{position:absolute;inset:13%;width:74%;height:74%;transform:none}
+.tl{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.tl .num{font-size:clamp(56px,16vw,84px)}
+.prev{width:100%;max-width:320px;display:block;margin:6px auto;background:var(--bg);border-radius:16px}
+.legend{display:flex;justify-content:center;gap:16px;margin-top:-4px}.ex{cursor:pointer}.ex:active{opacity:.6}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring .t .num{font-size:clamp(72px,24vw,112px)}
-#pName{font-size:clamp(28px,8vw,40px);text-align:center;margin-top:6px;text-wrap:balance}
+#pName{font-size:clamp(26px,7.5vw,38px);text-align:center;margin-top:2px;text-wrap:balance}
 #pCue{text-align:center;color:var(--mute);max-width:440px;margin:8px auto 0;min-height:48px}
 .ctrl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:auto}
 .ctrl button{min-height:64px;font-size:18px}
@@ -172,7 +177,9 @@ a{color:var(--sup)}
   <div class="prog"><span id="pBar"></span></div>
   <p class="mute small" id="pBlock" style="text-align:center;margin:4px 0 0"></p>
   <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#272d36" stroke-width="7" fill="none"/><circle id="pArc" cx="50" cy="50" r="45" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0"/></svg>
-    <div class="t"><span class="num" id="pTime">0</span><span class="mute small" id="pKind"></span></div></div>
+    <svg class="fig" id="pFig" viewBox="0 0 240 200" aria-hidden="true"></svg></div>
+  <div class="tl"><span class="num" id="pTime">0</span><span class="mute" id="pKind"></span></div>
+  <div class="legend small mute"><span><i class="dot" style="background:var(--lft)"></i> gauche</span><span><i class="dot" style="background:var(--rgt)"></i> droite</span></div>
   <h2 id="pName"></h2>
   <p id="pCue"></p>
   <p class="small mute" id="pNext" style="text-align:center"></p>
@@ -252,7 +259,7 @@ const PHASES=[
 ];
 function phaseOf(date){const s=new Date(state.start+"T00:00");const w=Math.floor((startOfDay(date)-s)/864e5/7);return w<2?0:w<6?1:2}
 
-function W(k,dur,kind="work",block="",suffix=""){const e=EX[k];return{name:e.n+suffix,cue:e.c,h:e.h,dur,kind,block}}
+function W(k,dur,kind="work",block="",suffix=""){const e=EX[k];return{k,name:e.n+suffix,cue:e.c,h:e.h,dur,kind,block,flip:suffix===" · gauche"}}
 function sided(k,dur,block){return[W(k,dur,"work",block," · gauche"),W(k,dur,"work",block," · droite")]}
 function warm(){return WARMUP.map(k=>W(k,30,"work","Réveil"))}
 function build(type,phase){
@@ -263,10 +270,11 @@ function build(type,phase){
     for(let r=1;r<=rounds;r++){
       const b="Circuit · tour "+r+"/"+rounds;
       HICT.forEach((k,i)=>{
-        if(k==="lat"){s.push(W("latG",15,"work",b),W("latD",15,"work",b))}
+        if(k==="lat"){s.push(W("latG",15,"work",b),{name:"Change de côté",dur:5,kind:"rest",block:b},W("latD",15,"work",b))}
         else{const x=W(k,30,"work",b);if(phase===2&&x.h)x.cue=x.h+" "+x.cue;s.push(x)}
         if(i<HICT.length-1)s.push({name:"Récup",dur:10,kind:"rest",block:b});
       });
+      if(r===rounds)s.push({name:"Récup",cue:"Bravo, le circuit est fini. Respire, on passe aux étirements.",dur:20,kind:"rest",block:b});
       if(r<rounds)s.push({name:"Récup entre les tours",cue:"Marche, respire, bois une gorgée.",dur:45,kind:"rest",block:b});
     }
     const b="Retour au calme";
@@ -349,12 +357,170 @@ function renderProg(){
   const ph=phaseOf(new Date());
   $("phaseList").innerHTML=PHASES.map((p,i)=>`<li><span><b>${p.w} · ${p.n}</b><br><span class="mute">${p.d}</span></span>${i===ph?'<span class="ok">en cours</span>':""}</li>`).join("");
   $("progDetail").innerHTML=Object.keys(TYPES).map(k=>{const st=build(k,ph);const items=[];let last="";
-    st.forEach(x=>{if(x.kind!=="work")return;const nm=x.name.replace(/ · (gauche|droite)$/,"");const b=x.block.replace(/ · .*/,"");const key=b+nm;if(items.some(i=>i.key===key))return;items.push({key,b,nm,dur:x.dur})});
+    st.forEach(x=>{if(x.kind!=="work")return;const nm=x.name.replace(/ · (gauche|droite)$/,"");const b=x.block.replace(/ · .*/,"");const key=b+nm;if(items.some(i=>i.key===key))return;items.push({key,b,nm,dur:x.dur,k:x.k})});
     let html=`<h3 style="margin-top:14px">${TYPES[k].t} <span class="mute small">· ${Math.round(total(st)/60)} min</span></h3><ul class="list small steps">`;
-    items.forEach(i=>{if(i.b!==last){html+=`<li style="border:0;padding-bottom:0"><b class="mute">${esc(i.b)}</b></li>`;last=i.b}html+=`<li><span>${esc(i.nm)}</span><span class="mute">${i.dur} s</span></li>`});
+    items.forEach(i=>{if(i.b!==last){html+=`<li style="border:0;padding-bottom:0"><b class="mute">${esc(i.b)}</b></li>`;last=i.b}html+=`<li class="ex" data-k="${i.k}"><span>${esc(i.nm)} <span class="mute">›</span></span><span class="mute">${i.dur} s</span></li>`});
     return html+"</ul>"}).join("");
 }
 
+/* ---------- ANIMATIONS (bonhomme vectoriel) ---------- */
+// Vue de profil ("s") : angles absolus en degrés depuis la verticale vers le bas, + = vers l'avant (droite).
+// t = buste (0 debout, 90 penché en avant à l'horizontale, -90 allongé tête à gauche), bend = dos rond(+)/creusé(-), n = tête.
+// a/b = cuisse/tibia, u/f = bras/avant-bras ; 1 = membre proche, 2 = membre éloigné. hx/lift = décalage, rot = rotation globale.
+// Vue de face ("f") : l/r = gauche/droite, angle + = vers l'extérieur.
+const ANIM=(()=>{
+const SQ_UP={t:0,a1:0,b1:0,a2:0,b2:0,u1:5,f1:10,u2:5,f2:10};
+const SQ_DN={t:40,a1:80,b1:-25,a2:80,b2:-25,u1:85,f1:85,u2:85,f2:85};
+const QUAD={t:70,a1:0,b1:-90,a2:0,b2:-90,u1:0,f1:0,u2:0,f2:0};
+const PU_UP={t:63,a1:-63,b1:-63,a2:-63,b2:-63,u1:0,f1:0,u2:0,f2:0};
+const PU_DN={t:80,a1:-80,b1:-80,a2:-80,b2:-80,u1:-60,f1:74,u2:-60,f2:74};
+const LYK={t:-90,a1:150,b1:30,a2:150,b2:30,u1:90,f1:90,u2:90,f2:90};
+const PLK={t:77,a1:-77,b1:-77,a2:-77,b2:-77,u1:0,f1:90,u2:0,f2:90};
+const SIDE=r=>({rot:r,lt:2,ls:2,rt:2,rs:2,ru:r,rf:r+90,lu:180-r,lf:180-r});
+const LUNGE={t:0,a1:90,b1:0,a2:-10,b2:-75};
+const breath=(p,k="t",d=2)=>[p,{...p,[k]:(p[k]||0)+d}];
+return{
+ marche:{k:[{a1:75,b1:5,u1:-35,f1:-20,u2:40,f2:90},{a2:75,b2:5,u2:-35,f2:-20,u1:40,f1:90}],d:600},
+ genoux:{k:[{a1:95,b1:10,a2:-5,b2:-25,u1:-40,f1:40,u2:50,f2:150,lift:-6},{a2:95,b2:10,a1:-5,b1:-25,u2:-40,f2:40,u1:50,f1:150,lift:-6}],d:320},
+ hanches:{m:"f",k:[{hx:-9,t:8,lu:45,lf:-60,ru:45,rf:-60},{hx:9,t:-8,lu:45,lf:-60,ru:45,rf:-60}],d:900},
+ squat:{k:[SQ_UP,SQ_DN],d:800},squatlent:{k:[SQ_UP,SQ_DN],d:1500},
+ sqprof:{k:breath({t:35,a1:105,b1:-35,a2:105,b2:-35,u1:75,f1:120,u2:75,f2:120},"t",4),d:1600},
+ chatvache:{k:[{...QUAD,bend:14,n:40},{...QUAD,bend:-12,n:-30}],d:1600},
+ fenteciel:{k:[{u1:180,f1:180,u2:180,f2:180},{...LUNGE,u1:180,f1:180,u2:180,f2:180}],d:1000},
+ fentes:{k:[{u1:20,f1:-40,u2:20,f2:-40},{...LUNGE,u1:20,f1:-40,u2:20,f2:-40}],d:800},
+ jj:{m:"f",k:[{lt:3,ls:3,rt:3,rs:3,lu:12,lf:12,ru:12,rf:12},{lt:20,ls:20,rt:20,rs:20,lu:165,lf:175,ru:165,rf:175,lift:-8}],d:380},
+ jjlent:{m:"f",k:[{lt:3,ls:3,rt:3,rs:3,lu:12,lf:12,ru:12,rf:12},{lt:18,ls:18,rt:18,rs:18,lu:150,lf:165,ru:150,rf:165,lift:-3}],d:650},
+ chaise:{k:breath({t:0,a1:90,b1:0,a2:90,b2:0,u1:40,f1:80,u2:40,f2:80},"u1",3),d:1500,p:{wall:-9}},
+ pompes:{k:[PU_UP,PU_DN],d:800},
+ crunch:{k:[{...LYK,u1:100,f1:100,u2:100,f2:100},{...LYK,t:-62,n:20,bend:-8,u1:75,f1:80,u2:75,f2:80}],d:800},
+ stepup:{k:[{a1:70,b1:0,u1:-20,f1:20,u2:30,f2:60},{hx:36,lift:-26,a2:75,b2:5,u1:40,f1:80,u2:-30,f2:-10}],d:900,p:{bench:[28,90,26]}},
+ dips:{k:[{t:0,a1:80,b1:10,a2:80,b2:10,u1:-20,f1:-20,u2:-20,f2:-20},{t:5,a1:95,b1:15,a2:95,b2:15,u1:-60,f1:12,u2:-60,f2:12}],d:900,p:{bench:[-66,-12,42]}},
+ planche:{k:breath(PLK,"t",1.5),d:1500},planche2:{k:breath(PLK,"t",1.5),d:1700},
+ pomprot:{k:[PU_UP,PU_DN,PU_UP,{...PU_UP,u2:175,f2:175}],d:700},
+ latG:{m:"f",k:breath(SIDE(77),"rot",-3),d:1400},latD:{m:"f",k:breath(SIDE(77),"rot",-3),d:1400,flip:1},
+ chev:{k:[{a1:35,b1:30,ft1:-35,u1:10,f1:60,u2:10,f2:60},{a1:35,b1:30,ft1:35,u1:10,f1:60,u2:10,f2:60}],d:700},
+ balAV:{k:[{a1:55,b1:45,u1:80,f1:85},{a1:-35,b1:-35,u1:80,f1:85}],d:800,p:{wall:84}},
+ balLat:{m:"f",k:[{rt:35,rs:35,lu:30,lf:30,ru:30,rf:30},{rt:-18,rs:-18,lu:30,lf:30,ru:30,rf:30}],d:800},
+ n9090:{k:[{t:-10,a1:125,b1:15,a2:125,b2:15,u1:-30,f1:-30,u2:-30,f2:-30},{t:-10,a1:95,b1:-80,a2:95,b2:-80,u1:-30,f1:-30,u2:-30,f2:-30}],d:1100},
+ wgs:{k:[{t:55,a1:90,b1:0,a2:-15,b2:-60,u1:15,f1:20,u2:40,f2:80},{t:55,a1:90,b1:0,a2:-15,b2:-60,u1:15,f1:20,u2:175,f2:175}],d:1300},
+ pont:{k:[{...LYK},{...LYK,t:-110,a1:120,b1:22,a2:120,b2:22}],d:1100},
+ deadbug:{k:[{t:-90,a1:180,b1:90,a2:180,b2:90,u1:180,f1:180,u2:180,f2:180},{t:-90,a1:180,b1:90,a2:100,b2:100,u1:-95,f1:-95,u2:180,f2:180}],d:1300},
+ birddog:{k:[{...QUAD},{...QUAD,u1:100,f1:100,a2:-95,b2:-95}],d:1300},
+ openbook:{k:[{...LYK,a1:160,b1:70,a2:160,b2:70,u1:150,f1:150,u2:150,f2:150},{...LYK,a1:160,b1:70,a2:160,b2:70,u1:250,f1:250,u2:150,f2:150}],d:1600},
+ respi:{k:breath({t:-90,a1:160,b1:90,a2:160,b2:90,u1:90,f1:90,u2:90,f2:90},"bend",-4),d:2600,p:{ball:[62,18]}},
+ elastique:{k:[{u1:30,f1:30,u2:30,f2:30},{u1:180,f1:180,u2:180,f2:180},{u1:320,f1:320,u2:320,f2:320},{u1:180,f1:180,u2:180,f2:180}],d:800},
+ ischio:{k:breath({t:-90,a1:165,b1:165,a2:90,b2:90,u1:155,f1:162,u2:155,f2:162},"a1",5),d:2000},
+ ischioDebout:{k:breath({t:30,a1:70,b1:70,u1:80,f1:75,u2:80,f2:75},"t",8),d:2000,p:{bench:[62,104,52]}},
+ pince:{k:[{t:0,a1:90,b1:90,a2:90,b2:90,u1:40,f1:60,u2:40,f2:60},{t:62,bend:10,a1:90,b1:90,a2:90,b2:90,u1:105,f1:95,u2:105,f2:95}],d:1800},
+ fbasse:{k:breath({t:-5,a1:90,b1:-10,a2:-15,b2:-90,u1:60,f1:100,u2:60,f2:100},"hx",5),d:2000},
+ pigeon:{k:breath({t:-90,a1:165,b1:100,a2:150,b2:60,u1:150,f1:170,u2:150,f2:170},"a1",6),d:2000},
+ papillon:{m:"f",k:[{lt:70,ls:-110,rt:70,rs:-110,lu:15,lf:-15,ru:15,rf:-15},{lt:88,ls:-95,rt:88,rs:-95,lu:15,lf:-15,ru:15,rf:-15}],d:900},
+ mollet:{k:breath({t:25,a1:30,b1:-5,a2:-25,b2:-25,u1:80,f1:80,u2:80,f2:80},"hx",3),d:2000,p:{wall:80}},
+ quadri:{k:breath({t:-90,a2:90,b2:90,a1:90,b1:-110,u1:105,f1:105,u2:-90,f2:-90},"b1",-6),d:2000},
+ enfant:{k:breath({t:105,bend:8,n:20,a1:55,b1:-90,a2:55,b2:-90,u1:70,f1:88,u2:70,f2:88},"bend",3),d:2400},
+ ballon:{k:breath({t:-115,bend:-12,a1:70,b1:0,a2:70,b2:0,u1:-60,f1:-70,u2:-60,f2:-70},"bend",-3),d:2400,p:{ball:[-22,21]}},
+ torsion:{k:breath({t:-90,a1:135,b1:60,a2:90,b2:90,u1:-90,f1:-90,u2:-90,f2:-90},"a1",-6),d:2000},
+};})();
+const FIG=(()=>{
+const L={tor:50,th:40,sh:40,ua:30,fa:28,head:12,neck:13};
+const DS={t:0,bend:0,n:0,a1:0,b1:0,a2:0,b2:0,u1:8,f1:12,u2:-4,f2:4,ft1:0,ft2:0,hx:0,lift:0,rot:0};
+const DF={t:0,n:0,bend:0,lt:4,ls:4,rt:4,rs:4,lu:8,lf:8,ru:8,rf:8,hx:0,lift:0,rot:0};
+const R=Math.PI/180,sn=d=>Math.sin(d*R),cs=d=>Math.cos(d*R);
+const add=(p,len,ang)=>[p[0]+len*sn(ang),p[1]+len*cs(ang)];
+function pts(q,m){
+  const H=[0,0],o={};
+  const top=[H[0]+L.tor*sn(q.t),H[1]-L.tor*cs(q.t)];
+  const head=[top[0]+L.neck*sn(q.t+q.n),top[1]-L.neck*cs(q.t+q.n)];
+  const perp=[-cs(q.t),-sn(q.t)];
+  const mid=[(H[0]+top[0])/2+perp[0]*q.bend*2,(H[1]+top[1])/2+perp[1]*q.bend*2];
+  o.head=head;o.torso=[H,mid,top];
+  if(m==="f"){
+    const hl=[-8,0],hr=[8,0],sl=[top[0]-14,top[1]],sr=[top[0]+14,top[1]];
+    const kl=[hl[0]-L.th*sn(q.lt),hl[1]+L.th*cs(q.lt)],al=[kl[0]-L.sh*sn(q.ls),kl[1]+L.sh*cs(q.ls)];
+    const kr=add(hr,L.th,q.rt),ar=add(kr,L.sh,q.rs);
+    const el=[sl[0]-L.ua*sn(q.lu),sl[1]+L.ua*cs(q.lu)],wl=[el[0]-L.fa*sn(q.lf),el[1]+L.fa*cs(q.lf)];
+    const er=add(sr,L.ua,q.ru),wr=add(er,L.fa,q.rf);
+    o.far=[];o.near=[[hl,kl,al],[hr,kr,ar],[sl,el,wl],[sr,er,wr]];o.bar=[[hl,hr],[sl,sr]];
+  }else{
+    const leg=(a,b,ft)=>{const k=add(H,L.th,a),an=add(k,L.sh,b),toe=[an[0]+11*cs(b+ft),an[1]-11*sn(b+ft)];return[H,k,an,toe]};
+    const arm=(u,f)=>{const e=add(top,L.ua,u);return[top,e,add(e,L.fa,f)]};
+    o.far=[leg(q.a2,q.b2,q.ft2),arm(q.u2,q.f2)];o.near=[leg(q.a1,q.b1,q.ft1),arm(q.u1,q.f1)];o.bar=[];
+  }
+  if(q.rot){const c=cs(q.rot),s=sn(q.rot),rt=p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c];
+    o.head=rt(o.head);o.torso=o.torso.map(rt);o.far=o.far.map(l=>l.map(rt));o.near=o.near.map(l=>l.map(rt));o.bar=o.bar.map(l=>l.map(rt))}
+  return o;
+}
+function all(o){return[...o.torso,...o.far.flat(),...o.near.flat(),...o.bar.flat(),[o.head[0],o.head[1]+L.head]]}
+const FLOOR=186,ease=x=>.5-.5*Math.cos(Math.PI*x);
+function lerp(a,b,x){const r={};for(const k in a)r[k]=a[k]+(b[k]-a[k])*x;return r}
+function make(key,svg){
+  const A=ANIM[key];if(!A)return null;
+  const m=A.m||"s",D=m==="f"?DF:DS,K=A.k.map(k=>({...D,...k}));
+  // centrage horizontal fixe sur l'ensemble des poses
+  let x0=1e9,x1=-1e9,hh=0;K.forEach(q=>{const o=pts(q,m),P=all(o);let y0=1e9,y1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]+q.hx);x1=Math.max(x1,p[0]+q.hx);y0=Math.min(y0,p[1]-L.head);y1=Math.max(y1,p[1])});hh=Math.max(hh,y1-y0-q.lift)});
+  const P=A.p||{};let px0=x0,px1=x1;
+  if(P.bench){px0=Math.min(px0,P.bench[0]);px1=Math.max(px1,P.bench[1])}
+  if(P.wall!=null){px0=Math.min(px0,P.wall-4);px1=Math.max(px1,P.wall+4)}
+  if(P.ball){px0=Math.min(px0,P.ball[0]-P.ball[1]);px1=Math.max(px1,P.ball[0]+P.ball[1])}
+  const sc=Math.min(1,200/(px1-px0+20),168/hh),cx=120-(px0+px1)/2*sc;
+  const fl=A.flip?-1:1;
+  return {A,K,m,sc,cx,P,fl};
+}
+function frame(st,t,flip){
+  const {A,K,m,sc,cx,P}=st,n=K.length,ph=(t/A.d)%n,i=Math.floor(ph),q=lerp(K[i],K[(i+1)%n],ease(ph-i));
+  const o=pts(q,m);let my=-1e9;all(o).forEach(p=>my=Math.max(my,p[1]));
+  const dy=FLOOR-my*sc,F=(flip?-1:1)*st.fl;
+  const X=x=>{const v=cx+(x+q.hx)*sc;return F<0?240-v:v},Y=y=>dy+(y)*sc+q.lift*sc;
+  const pl=l=>l.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+  const sw=(9*sc).toFixed(1);let h="";
+  const fx=x=>{const v=cx+x*sc;return F<0?240-v:v};
+  if(P.wall!=null)h+=`<line x1="${fx(P.wall)}" y1="20" x2="${fx(P.wall)}" y2="${FLOOR}" stroke="var(--prop)" stroke-width="5"/>`;
+  if(P.bench){const a=fx(P.bench[0]),b=fx(P.bench[1]),top=FLOOR-P.bench[2]*sc;h+=`<rect x="${Math.min(a,b)}" y="${top}" width="${Math.abs(b-a)}" height="${FLOOR-top}" rx="3" fill="var(--prop)"/>`}
+  if(P.ball)h+=`<circle cx="${fx(P.ball[0])}" cy="${FLOOR-P.ball[1]*sc}" r="${P.ball[1]*sc}" fill="var(--prop)"/>`;
+  h+=`<line x1="10" y1="${FLOOR+2}" x2="230" y2="${FLOOR+2}" stroke="var(--prop)" stroke-width="3" stroke-linecap="round"/>`;
+  // silhouette 2 couleurs : droite = orange, gauche = turquoise ; membres éloignés un ton plus sombre
+  const RC="var(--rgt)",LC="var(--lft)",RD="var(--rgt2)",LD="var(--lft2)";
+  const seg=(a,b,w,c)=>`<line x1="${X(a[0]).toFixed(1)}" y1="${Y(a[1]).toFixed(1)}" x2="${X(b[0]).toFixed(1)}" y2="${Y(b[1]).toFixed(1)}" stroke="${c}" stroke-width="${(w*sc).toFixed(1)}" stroke-linecap="round"/>`;
+  const legW=[15,12,8],armW=[11,9];
+  const limb=(l,W,c)=>{let r="";for(let k=0;k<l.length-1;k++)r+=seg(l[k],l[k+1],W[k]||W[W.length-1],c);return r};
+  const T="var(--fig)";
+  if(m==="f"){
+    const scrL=F>0?[RC,RD]:[LC,LD],scrR=F>0?[LC,LD]:[RC,RD];
+    const [ll,lr,al,ar]=o.near;
+    h+=limb(ll,legW,scrL[0])+limb(lr,legW,scrR[0]);
+    const [hl,hr]=o.bar[0],[sl,sr]=o.bar[1],P2=[sl,sr,hr,hl].map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+    h+=`<polygon points="${P2}" fill="${T}" stroke="${T}" stroke-width="${(14*sc).toFixed(1)}" stroke-linejoin="round"/>`;
+    h+=`<circle cx="${X(o.head[0])}" cy="${Y(o.head[1])}" r="${(12*sc).toFixed(1)}" fill="${T}"/>`;
+    h+=limb(al,armW,scrL[0])+limb(ar,armW,scrR[0]);
+  }else{
+    const near=F>0?[RC,RD]:[LC,LD],far=F>0?[LC,LD]:[RC,RD];
+    const [fl2,fa2]=o.far,[nl,na]=o.near;
+    const off=l=>l.map(p=>[p[0]-5/sc*(1),p[1]-2/sc]);
+    h+=limb(off(fa2),armW,far[1])+limb(off(fl2),legW,far[1]);
+    const [a,b,c]=o.torso;
+    h+=`<path d="M${X(a[0])},${Y(a[1])} Q${X(b[0])},${Y(b[1])} ${X(c[0])},${Y(c[1])}" fill="none" stroke="${T}" stroke-width="${(22*sc).toFixed(1)}" stroke-linecap="round"/>`;
+    h+=`<circle cx="${X(o.head[0])}" cy="${Y(o.head[1])}" r="${(12*sc).toFixed(1)}" fill="${T}"/>`;
+    h+=limb(nl,legW,near[0])+limb(na,armW,near[0]);
+  }
+  return h;
+}
+let raf=0,cur=null,t0=0;
+function play(el,key,flip){
+  cancelAnimationFrame(raf);const st=key&&make(key);
+  if(!st){el.innerHTML="";cur=null;return}
+  cur={el,st,flip};t0=performance.now();
+  const loop=now=>{if(!cur)return;cur.el.innerHTML=frame(cur.st,now-t0,cur.flip);raf=requestAnimationFrame(loop)};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.innerHTML=frame(st,0,flip);return}
+  raf=requestAnimationFrame(loop);
+}
+function stop(){cancelAnimationFrame(raf);cur=null}
+function still(key,t,flip){const st=make(key);return st?frame(st,t,flip):""}
+return{play,stop,still,has:k=>!!ANIM[k]};
+})();
+
+$("progDetail").addEventListener("click",e=>{const li=e.target.closest(".ex");if(!li)return;const e2=EX[li.dataset.k];
+  sheet(`<h2>${esc(e2.n)}</h2><svg class="prev" id="prevFig" viewBox="0 0 240 200"></svg><div class="legend small mute"><span><i class="dot" style="background:var(--lft)"></i> gauche</span><span><i class="dot" style="background:var(--rgt)"></i> droite</span></div><p>${esc(e2.c)}</p>${e2.h?`<p class="small mute">Semaines 7+ : ${esc(e2.h.replace("Variante : ",""))}</p>`:""}<button class="acc" id="prevOk" style="width:100%">OK</button>`);
+  FIG.play($("prevFig"),li.dataset.k);$("prevOk").onclick=closeSheet});
 /* ---------- LECTEUR ---------- */
 let P=null,ac=null,wake=null;
 function beep(f=880,d=.12){if(!state.settings.beep)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
@@ -372,6 +538,8 @@ function enter(i){
   P.i=i;const s=P.steps[i];P.left=s.dur;P.said3=false;
   const pl=$("player");pl.classList.toggle("rest",s.kind==="rest");pl.classList.toggle("prep",s.kind==="prep");
   $("pArc").setAttribute("stroke",s.kind==="rest"?"#3ad0c0":s.kind==="prep"?"#ffd23f":"#ff5a36");
+  const shown=s.kind==="work"?s:P.steps.slice(i+1).find(x=>x.kind==="work");FIG.play($("pFig"),shown&&shown.k,shown&&shown.flip);
+  $("pFig").style.opacity=s.kind==="work"?1:.55;
   $("pName").textContent=s.name;$("pCue").textContent=s.cue||"";$("pBlock").textContent=s.block;
   $("pKind").textContent=s.kind==="rest"?"récup":s.kind==="prep"?"départ":"effort";
   const n=P.steps.slice(i+1).find(x=>x.kind==="work");$("pNext").textContent=n?"Ensuite : "+n.name:"Dernier effort !";
@@ -402,7 +570,7 @@ $("pQuit").onclick=()=>{const frac=total(P.steps.slice(0,P.i))/total(P.steps);
   sheet(`<h2>Arrêter la séance ?</h2><p class="mute">Tu en es à ${Math.round(frac*100)} %.</p><div class="row"><button class="acc" id="qSave">Arrêter et enregistrer</button><button id="qDrop">Abandonner</button><button class="ghost" id="qBack">Continuer</button></div>`);
   P.paused=true;$("pQuit").blur();
   $("qSave").onclick=()=>{closeSheet();finish(true)};$("qDrop").onclick=()=>{closeSheet();stop()};$("qBack").onclick=()=>{closeSheet();P.paused=false;P.last=Date.now()}};
-function stop(){clearInterval(P.timer);try{wake&&wake.release()}catch(e){}wake=null;try{speechSynthesis.cancel()}catch(e){}$("player").classList.remove("on");$("player").className="";P=null;render()}
+function stop(){FIG.stop();clearInterval(P.timer);try{wake&&wake.release()}catch(e){}wake=null;try{speechSynthesis.cancel()}catch(e){}$("player").classList.remove("on");$("player").className="";P=null;render()}
 function finish(partial){
   const p=P;clearInterval(p.timer);say(partial?"Séance enregistrée":"Séance terminée. Bravo !");vib([200,100,200]);beep(1318,.4);
   const dur=Math.round((Date.now()-p.started)/1000);
@@ -412,16 +580,17 @@ function finish(partial){
   sheet(`<h2>${partial?"Séance enregistrée":"Bien joué !"}</h2><p class="mute">${esc(rec.title)} · ${fmt(dur)}</p>
    <label>Ressenti de l'effort (RPE, 1 = très facile, 10 = max)</label><div class="rpe" id="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}" class="${n===rpe?"on":""}">${n}</button>`).join("")}</div>
    <label for="fNote">Note (optionnel)</label><textarea id="fNote" rows="2" placeholder="Ex : pompes plus faciles, ischios moins raides"></textarea>
-   <div class="row" style="margin-top:16px"><button class="acc" id="fSave" style="flex:1">Enregistrer</button>${state.strava.refresh?`<button class="strava" id="fStrava" style="flex:1">Enregistrer + Strava</button>`:""}</div>`);
+   <div class="row" style="margin-top:16px"><button class="acc" id="fSave" style="flex:1">Enregistrer</button>${state.strava.refresh?`<button class="strava" id="fStrava" style="flex:1">Enregistrer + Strava</button>`:`<button class="strava" id="fFile" style="flex:1">Enregistrer + fichier Strava</button>`}</div>`);
   $("rpe").onclick=e=>{const b=e.target.closest("button");if(!b)return;rpe=+b.dataset.n;[...$("rpe").children].forEach(x=>x.classList.toggle("on",x===b))};
   const commit=async send=>{rec.rpe=rpe;rec.note=$("fNote").value.trim();state.history.push(rec);save();closeSheet();render();if(send)await pushStrava(rec)};
   $("fSave").onclick=()=>commit(state.settings.auto&&!!state.strava.refresh);
   if($("fStrava"))$("fStrava").onclick=()=>commit(true);
+  if($("fFile"))$("fFile").onclick=async()=>{await commit(false);exportTcx(rec)};
 }
 
 /* ---------- FEUILLES ---------- */
 function sheet(h){$("sheet").innerHTML=h;$("modal").classList.add("on")}
-function closeSheet(){$("modal").classList.remove("on")}
+function closeSheet(){$("modal").classList.remove("on");if(!P)FIG.stop()}
 $("modal").addEventListener("click",e=>{if(e.target.id==="modal"&&!P)closeSheet()});
 function testForm(){
   sheet(`<h2>Nouveau test</h2><label for="tDate">Date</label><input type="date" id="tDate" value="${ymd(new Date())}">
@@ -458,16 +627,23 @@ function renderStats(){
   $("testList").innerHTML=T.length?T.slice().reverse().map(x=>`<li><span>${fr(x.date)}</span><span>${x.push??"–"} pompes${dlt(f.push,x.push,"")} · ${x.plank??"–"} s${dlt(f.plank,x.plank," s")} · ${x.reach??"–"} cm${dlt(f.reach,x.reach," cm")}</span></li>`).join(""):`<li class="mute">Aucun test. Fais le premier pour avoir ton point de départ.</li>`;
   const Wt=state.weights;
   $("weightList").innerHTML=Wt.length?Wt.slice().reverse().slice(0,8).map(x=>`<li><span>${fr(x.date)}</span><span>${x.kg} kg${Wt.length>1?` <span class="${x.kg-Wt[0].kg<=0?"ok":"err"}">(${x.kg-Wt[0].kg>0?"+":""}${(x.kg-Wt[0].kg).toFixed(1)})</span>`:""}</span></li>`).join(""):`<li class="mute">Pas encore de pesée. Une par semaine, même jour, même heure, c'est le plus fiable.</li>`;
-  $("histList").innerHTML=H.length?H.slice().reverse().slice(0,40).map(x=>`<li><span><i class="dot ${TYPES[x.type].cls}"></i> <b>${esc(x.title)}</b>${x.partial?" (partielle)":""}<br><span class="mute">${fr(x.date)} · ${fmt(x.dur)}${x.rpe?" · RPE "+x.rpe:""}${x.note?" · "+esc(x.note):""}</span></span><span>${x.strava?`<a href="https://www.strava.com/activities/${encodeURIComponent(x.strava)}" target="_blank" rel="noopener">Strava</a>`:state.strava.refresh?`<button class="chip strava" data-up="${x.id}">Envoyer</button>`:""}</span></li>`).join(""):`<li class="mute">Ta première séance apparaîtra ici.</li>`;
+  $("histList").innerHTML=H.length?H.slice().reverse().slice(0,40).map(x=>`<li><span><i class="dot ${TYPES[x.type].cls}"></i> <b>${esc(x.title)}</b>${x.partial?" (partielle)":""}<br><span class="mute">${fr(x.date)} · ${fmt(x.dur)}${x.rpe?" · RPE "+x.rpe:""}${x.note?" · "+esc(x.note):""}</span></span><span class="row" style="flex:none;gap:6px">${x.strava?`<a href="https://www.strava.com/activities/${encodeURIComponent(x.strava)}" target="_blank" rel="noopener">Strava</a>`:state.strava.refresh?`<button class="chip strava" data-up="${x.id}">Envoyer</button>`:""}<button class="chip ${x.file?"":"strava"}" data-tcx="${x.id}" title="Fichier pour Strava">${x.file?"Fichier ✓":"Fichier"}</button></span></li>`).join(""):`<li class="mute">Ta première séance apparaîtra ici.</li>`;
 }
-$("histList").addEventListener("click",async e=>{const b=e.target.closest("[data-up]");if(!b)return;const r=state.history.find(h=>h.id==b.dataset.up);b.disabled=true;b.textContent="…";await pushStrava(r);render()});
+$("histList").addEventListener("click",async e=>{const t=e.target.closest("[data-tcx]");if(t){exportTcx(state.history.find(h=>h.id==t.dataset.tcx));return}
+  const b=e.target.closest("[data-up]");if(!b)return;const r=state.history.find(h=>h.id==b.dataset.up);b.disabled=true;b.textContent="…";await pushStrava(r);render()});
 
 /* ---------- STRAVA ---------- */
 const REDIR=location.origin+location.pathname;
 function renderStrava(){
   const S=state.strava,c=$("stravaCard");
   if(S.refresh){c.innerHTML=`<div class="row sp"><h3>Strava</h3><span class="ok small">connecté${S.name?" · "+esc(S.name):""}</span></div><p class="small mute">Les séances partent en activité HIIT (circuit) ou "Entraînement" (mobilité, souplesse).</p><button class="ghost" id="sOff">Déconnecter</button>`;$("sOff").onclick=()=>{state.strava={clientId:S.clientId,secret:S.secret};save();render()};return}
-  c.innerHTML=`<h3>Connecter Strava</h3>
+  c.innerHTML=`<h3>Strava (gratuit)</h3>
+  <p class="small">À la fin d'une séance, touche <b>Enregistrer + fichier Strava</b> (ou <b>Fichier</b> dans Suivi → Historique). Ça enregistre un fichier .tcx dans tes Téléchargements.</p>
+  <ol class="small" style="padding-left:20px">
+   <li>Ouvre <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> dans Chrome. Sur téléphone, coche "Version pour ordinateur" dans le menu ⋮ si la page renvoie vers l'appli.</li>
+   <li>Choisis le fichier dans Téléchargements, vérifie le titre, enregistre.</li></ol>
+  <p class="small mute">Strava le classe en "Entraînement". La durée et le résumé (ressenti, note) sont dedans.</p>
+  <details style="margin-top:10px"><summary class="small mute" style="cursor:pointer;min-height:32px">Connexion directe par l'API (optionnel)</summary>
   <ol class="small" style="padding-left:20px">
    <li>Sur ordi ou téléphone, va sur <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> et crée une application (nom : Arc, catégorie : Training).</li>
    <li>Dans <b>Authorization Callback Domain</b>, mets exactement : <code>${esc(location.hostname||"ton-domaine")}</code></li>
@@ -475,7 +651,7 @@ function renderStrava(){
   <label for="cId">Client ID</label><input id="cId" inputmode="numeric" value="${esc(S.clientId||"")}">
   <label for="cSec">Client Secret</label><input id="cSec" value="${esc(S.secret||"")}" autocomplete="off">
   <button class="strava" id="cGo" style="width:100%;margin-top:14px">Se connecter avec Strava</button>
-  <p class="small mute" id="cMsg"></p>`;
+  <p class="small mute" id="cMsg"></p></details>`;
   $("cGo").onclick=()=>{const id=$("cId").value.trim(),sec=$("cSec").value.trim();if(!id||!sec)return toast("Remplis l'ID et le secret");
     state.strava={clientId:id,secret:sec};save();
     location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:id,redirect_uri:REDIR,response_type:"code",approval_prompt:"auto",scope:"activity:write,read",state:"arc"})};
@@ -506,6 +682,27 @@ async function pushStrava(rec){
   if(!(q.get("scope")||"").includes("activity:write"))return toast("Coche bien l'autorisation d'envoyer des activités");
   try{await tokenReq({grant_type:"authorization_code",code:q.get("code")});toast("Strava connecté !");show("set")}catch(e){toast("Strava : "+e.message)}})();
 
+/* ---------- FICHIER TCX POUR STRAVA ---------- */
+const MET={hict:8,mob:2.8,soup:2.3};
+function tcx(rec){
+  const st=new Date(rec.start),iso=d=>d.toISOString().replace(/\.\d{3}Z$/,"Z"),kg=(state.weights.at(-1)||{}).kg||75;
+  const kcal=Math.round(MET[rec.type]*kg*rec.dur/3600);let tp="";
+  for(let t=0;t<=rec.dur;t+=10)tp+=`<Trackpoint><Time>${iso(new Date(+st+t*1000))}</Time><DistanceMeters>0</DistanceMeters></Trackpoint>`;
+  tp+=`<Trackpoint><Time>${iso(new Date(+st+rec.dur*1000))}</Time><DistanceMeters>0</DistanceMeters></Trackpoint>`;
+  const notes=[rec.title+" du matin · "+PHASES[rec.phase||0].n+(rec.partial?" (partielle)":""),rec.rpe?"Ressenti : "+rec.rpe+"/10":"",rec.note].filter(Boolean).join(" · ");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+<Activities><Activity Sport="Other"><Id>${iso(st)}</Id>
+<Lap StartTime="${iso(st)}"><TotalTimeSeconds>${rec.dur}</TotalTimeSeconds><DistanceMeters>0</DistanceMeters><Calories>${kcal}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>
+<Track>${tp}</Track></Lap>
+<Notes>${esc(notes)}</Notes></Activity></Activities></TrainingCenterDatabase>`;
+}
+async function exportTcx(rec){
+  if(!rec)return;const name=("Arc "+rec.title+" "+rec.date).replace(/[^\w\- ]+/g,"").replace(/ +/g,"-")+".tcx";
+  const blob=new Blob([tcx(rec)],{type:"application/vnd.garmin.tcx+xml"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  rec.file=true;save();render();toast("Fichier enregistré dans Téléchargements");
+}
 /* ---------- RÉGLAGES ---------- */
 function renderSet(){
   $("sStart").value=state.start;const S=state.settings;$("sVoice").checked=S.voice;$("sBeep").checked=S.beep;$("sVib").checked=S.vib;$("sAuto").checked=S.auto;renderStrava();
@@ -518,7 +715,7 @@ $("imp").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text(
 function render(){renderHome();renderProg();renderStats();renderSet()}
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-window.__arc={build,total,state:()=>state,startSession};
+window.__arc={build,total,state:()=>state,startSession,tcx};
 }
 </script>
 </body>
