@@ -64,10 +64,27 @@ nav button.on{color:var(--ink)}nav svg{width:24px;height:24px;stroke:currentColo
 #player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
 #player.on{display:flex}
 #player.rest{background:#0d1d1c}#player.prep{background:#1d1a0d}
+.mwrap{position:relative;width:100%;max-width:480px;margin:6px auto 0}
+.media{position:relative;width:100%;aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:#181c22}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.media img.b{opacity:0}.media.alt img.b{opacity:1}
+.media .fig{position:absolute;inset:4%;width:92%;height:92%}
+.media.dim{filter:grayscale(.6) brightness(.75)}
+.side{position:absolute;left:10px;top:10px;background:var(--acc);color:#fff;font:700 18px "Barlow Condensed",Barlow,sans-serif;padding:4px 12px;border-radius:10px;display:none;letter-spacing:.5px}
+.side.l{background:var(--lft);color:#082b27}
+.nextb{position:absolute;right:10px;top:10px;background:rgba(15,18,22,.85);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;border-radius:10px;display:none}
+.sbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:480px;width:100%;margin:2px auto 8px}
+.sbar span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left}
+#player.rest .sbar span{background:var(--sup)}#player.prep .sbar span{background:var(--warn)}
+.pause{position:absolute;inset:0;background:rgba(10,12,15,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:3;text-align:center}
+#player.paused .pause{display:flex}
+.pause .num{font-size:clamp(84px,28vw,140px);color:var(--warn);line-height:1}
+.pause p{color:var(--mute);margin:0 0 18px}
+.pause .go{background:var(--sup);color:#062520;font-size:22px;min-height:64px;padding:0 34px;border-radius:18px}
 .ring{position:relative;width:min(78vw,42vh,340px);aspect-ratio:1;margin:4px auto}
 .ring .fig{position:absolute;inset:13%;width:74%;height:74%;transform:none}
 .tl{display:flex;align-items:baseline;justify-content:center;gap:10px}
-.tl .num{font-size:clamp(56px,16vw,84px)}
+.tl .num{font-size:clamp(56px,17vw,88px);line-height:1}
 .prev{width:100%;max-width:320px;display:block;margin:6px auto;background:var(--bg);border-radius:16px}
 .legend{display:flex;justify-content:center;gap:16px;margin-top:-4px}.ex{cursor:pointer}.ex:active{opacity:.6}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -123,7 +140,7 @@ a{color:var(--sup)}
       <h3>Progression</h3>
       <ul class="list small" id="phaseList"></ul>
     </div>
-    <div class="card"><h3>Détail des séances</h3><div id="progDetail"></div></div>
+    <div class="card"><h3>Détail des séances</h3><p class="small mute" style="margin:4px 0 0">Touche un exercice pour voir comment le faire. Photos : free-exercise-db (domaine public).</p><div id="progDetail"></div></div>
   </section>
 
   <!-- SUIVI -->
@@ -176,14 +193,15 @@ a{color:var(--sup)}
   <div class="row sp"><button class="ghost" id="pQuit">Quitter</button><span class="mute small" id="pStep"></span><span class="num" id="pTotal" style="font-size:22px"></span></div>
   <div class="prog"><span id="pBar"></span></div>
   <p class="mute small" id="pBlock" style="text-align:center;margin:4px 0 0"></p>
-  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#272d36" stroke-width="7" fill="none"/><circle id="pArc" cx="50" cy="50" r="45" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0"/></svg>
-    <svg class="fig" id="pFig" viewBox="0 0 240 200" aria-hidden="true"></svg></div>
+  <div class="mwrap"><div class="media" id="pMedia"></div><span class="side" id="pSide"></span><span class="nextb" id="pNextB">Ensuite</span></div>
+  <div class="legend small mute" id="pLegend"><span><i class="dot" style="background:var(--lft)"></i> gauche</span><span><i class="dot" style="background:var(--rgt)"></i> droite</span></div>
   <div class="tl"><span class="num" id="pTime">0</span><span class="mute" id="pKind"></span></div>
-  <div class="legend small mute"><span><i class="dot" style="background:var(--lft)"></i> gauche</span><span><i class="dot" style="background:var(--rgt)"></i> droite</span></div>
+  <div class="sbar"><span id="pSBar"></span></div>
   <h2 id="pName"></h2>
   <p id="pCue"></p>
   <p class="small mute" id="pNext" style="text-align:center"></p>
-  <div class="ctrl"><button id="pPrev">◀ Retour</button><button class="acc" id="pPlay">Pause</button><button id="pSkip">Passer ▶</button></div>
+  <div class="ctrl"><button id="pPrev">◀ Retour</button><button class="acc" id="pPlay">❚❚ Pause</button><button id="pSkip">Passer ▶</button></div>
+  <div class="pause" id="pPause" role="button" aria-label="Reprendre"><div class="num">PAUSE</div><p>Touche l'écran pour reprendre</p><button class="go" id="pResume">▶ Reprendre</button></div>
 </div>
 
 <!-- FIN DE SÉANCE / FORMULAIRES -->
@@ -196,7 +214,7 @@ a{color:var(--sup)}
 const EX = {
   // réveil
   marche:{n:"Marche sur place + moulinets",c:"Monte les genoux tranquille, grands cercles de bras vers l'arrière."},
-  hanches:{n:"Cercles de hanches",c:"Mains sur les hanches, grands cercles lents. Change de sens à mi-temps."},
+  hanches:{n:"Cercles de hanches",c:"Debout, monte un genou et dessine de grands cercles vers l'extérieur avec la hanche. Change de jambe à mi-temps."},
   squatlent:{n:"Squats lents",c:"Descends doucement, talons au sol, poitrine fière. Amplitude qui grandit à chaque rép."},
   chatvache:{n:"Chat-vache",c:"À quatre pattes : dos rond en expirant, dos creux en inspirant. Lent."},
   fenteciel:{n:"Fente arrière + bras au ciel",c:"Alterne les jambes, tends les bras au-dessus de la tête pour ouvrir le devant de hanche."},
@@ -238,7 +256,7 @@ const EX = {
   mollet:{n:"Mollet contre le mur",c:"Mains au mur, jambe arrière tendue talon au sol.",side:1},
   quadri:{n:"Quadriceps allongé sur le côté",c:"Attrape la cheville du dessus, genoux alignés, bassin vers l'avant.",side:1},
   enfant:{n:"Posture de l'enfant",c:"Fesses vers les talons, bras loin devant, respire dans le dos."},
-  ballon:{n:"Ouverture sur le ballon",c:"Allongé dos sur le gros ballon, bras ouverts, laisse la poitrine s'ouvrir."},
+  ballon:{n:"Pectoraux sur le ballon",c:"À genoux, un avant-bras posé sur le gros ballon, laisse la poitrine descendre vers le sol. Change de bras à mi-temps."},
   torsion:{n:"Torsion allongée",c:"Sur le dos, genou qui passe de l'autre côté, épaules au sol.",side:1},
   ischioDebout:{n:"Ischios debout",c:"Talon posé sur le banc, jambe tendue, bascule le buste dos droit.",side:1},
 };
@@ -263,7 +281,7 @@ function W(k,dur,kind="work",block="",suffix=""){const e=EX[k];return{k,name:e.n
 function sided(k,dur,block){return[W(k,dur,"work",block," · gauche"),W(k,dur,"work",block," · droite")]}
 function warm(){return WARMUP.map(k=>W(k,30,"work","Réveil"))}
 function build(type,phase){
-  const s=[];s.push({name:"Prépare-toi",cue:"Mets-toi sur le tapis, on commence par réveiller le corps.",dur:8,kind:"prep",block:"Départ"});
+  const s=[];s.push({name:"Prépare ton matériel",cue:"",dur:15,kind:"prep",block:"Départ"});
   if(type==="hict"){
     s.push(...warm());
     const rounds=phase===0?2:3;
@@ -299,6 +317,7 @@ function build(type,phase){
     }
     s.push(W("ballon",60,"work","Fin"),W("enfant",60,"work","Fin"),W("respi",60,"work","Fin"));
   }
+  const g=gear(s);s[0].cue=g.length?"Il te faut : "+g.join(", ")+".":"Pas de matériel, juste un peu de place.";
   // transitions courtes entre deux "work" consécutifs (temps pour changer de position)
   const out=[];s.forEach((x,i)=>{out.push(x);const n=s[i+1];if(n&&x.kind==="work"&&n.kind==="work"&&!x.block.startsWith("Circuit"))out.push({name:"Change",dur:type==="soup"?6:5,kind:"rest",block:x.block})});
   return out;
@@ -335,7 +354,8 @@ function renderHome(){
   const blocks=[...new Set(st.filter(x=>x.kind!=="prep").map(x=>x.block.split(" · ")[0]))];
   $("todayCard").innerHTML=`<span class="tag">${esc(PHASES[ph].n)}${chosen?" · au choix":""}</span>
     <h1 style="margin:12px 0 4px;font-size:42px">${T.t}</h1><p class="mute" style="margin:0 0 14px">${T.sub} · ${Math.round(total(st)/60)} min</p>
-    <p class="small" style="margin:0 0 16px">${blocks.map(esc).join(" → ")}</p>
+    <p class="small" style="margin:0 0 8px">${blocks.map(esc).join(" → ")}</p>
+    <p class="small" style="margin:0 0 16px"><b>Matériel :</b> ${gear(st).map(esc).join(", ")||"aucun"}</p>
     ${done?`<p class="small" style="margin:0 0 12px"><b>Déjà faite aujourd'hui, bien joué.</b></p>`:""}
     <button class="big" id="go">${done?"Refaire la séance":"Lancer la séance"}</button>`;
   $("go").onclick=()=>startSession(type,ph);
@@ -519,8 +539,27 @@ return{play,stop,still,has:k=>!!ANIM[k]};
 })();
 
 $("progDetail").addEventListener("click",e=>{const li=e.target.closest(".ex");if(!li)return;const e2=EX[li.dataset.k];
-  sheet(`<h2>${esc(e2.n)}</h2><svg class="prev" id="prevFig" viewBox="0 0 240 200"></svg><div class="legend small mute"><span><i class="dot" style="background:var(--lft)"></i> gauche</span><span><i class="dot" style="background:var(--rgt)"></i> droite</span></div><p>${esc(e2.c)}</p>${e2.h?`<p class="small mute">Semaines 7+ : ${esc(e2.h.replace("Variante : ",""))}</p>`:""}<button class="acc" id="prevOk" style="width:100%">OK</button>`);
-  FIG.play($("prevFig"),li.dataset.k);$("prevOk").onclick=closeSheet});
+  sheet(`<h2>${esc(e2.n)}</h2><div class="media" id="prevFig" style="margin:6px 0"></div><div class="legend small mute" id="prevLeg"><span><i class="dot" style="background:var(--lft)"></i> gauche</span><span><i class="dot" style="background:var(--rgt)"></i> droite</span></div><p>${esc(e2.c)}</p>${e2.h?`<p class="small mute">Semaines 7+ : ${esc(e2.h.replace("Variante : ",""))}</p>`:""}<button class="acc" id="prevOk" style="width:100%">OK</button>`);
+  const ph=media($("prevFig"),li.dataset.k);$("prevLeg").style.display=ph?"none":"flex";$("prevOk").onclick=closeSheet});
+/* ---------- PHOTOS & MATÉRIEL ---------- */
+// Photos : free-exercise-db (domaine public). Les exercices sans photo gardent la silhouette.
+const PHOTO={hanches:"hanches",squat:"squat",squatlent:"squat",sqprof:"squat",chatvache:"chatvache",pompes:"pompes",crunch:"crunch",stepup:"stepup",dips:"dips",
+ planche:"planche",planche2:"planche",fentes:"fentes",pomprot:"pomprot",latG:"lat",latD:"lat",chev:"chev",wgs:"wgs",pont:"pont",deadbug:"deadbug",openbook:"openbook",
+ elastique:"elastique",ischio:"ischio",fbasse:"fbasse",pigeon:"pigeon",papillon:"papillon",mollet:"mollet",quadri:"quadri",enfant:"enfant",ballon:"ballon",torsion:"torsion"};
+const STILL={planche:1,planche2:1};
+const EQ={tapis:"Tapis",banc:"Banc",mur:"Un mur libre",elas:"Élastique",ball:"Gros ballon"};
+const NEED={chatvache:["tapis"],crunch:["tapis"],pompes:["tapis"],planche:["tapis"],planche2:["tapis"],pomprot:["tapis"],latG:["tapis"],latD:["tapis"],n9090:["tapis"],wgs:["tapis"],
+ pont:["tapis"],deadbug:["tapis"],birddog:["tapis"],openbook:["tapis"],respi:["tapis","ball"],ischio:["tapis","elas"],pince:["tapis"],fbasse:["tapis"],pigeon:["tapis"],
+ papillon:["tapis"],quadri:["tapis"],enfant:["tapis"],torsion:["tapis"],ballon:["tapis","ball"],stepup:["banc"],dips:["banc"],ischioDebout:["banc"],
+ chaise:["mur"],mollet:["mur"],balAV:["mur"],elastique:["elas"]};
+function gear(steps){const g=new Set();steps.forEach(x=>(NEED[x.k]||[]).forEach(n=>g.add(n)));return Object.keys(EQ).filter(k=>g.has(k)).map(k=>EQ[k])}
+let mediaT=0;
+function media(box,key,flip){
+  clearInterval(mediaT);box.classList.remove("alt");const p=PHOTO[key];
+  if(p){FIG.stop();box.innerHTML=`<img src="img/${p}-0.jpg" alt=""><img class="b" src="img/${p}-1.jpg" alt="">`;
+    if(STILL[key])box.classList.add("alt");else mediaT=setInterval(()=>box.classList.toggle("alt"),1300);return true}
+  box.innerHTML='<svg class="fig" viewBox="0 0 240 200" aria-hidden="true"></svg>';FIG.play(box.firstChild,key,flip);return false;
+}
 /* ---------- LECTEUR ---------- */
 let P=null,ac=null,wake=null;
 function beep(f=880,d=.12){if(!state.settings.beep)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
@@ -537,9 +576,12 @@ function startSession(type,ph){
 function enter(i){
   P.i=i;const s=P.steps[i];P.left=s.dur;P.said3=false;
   const pl=$("player");pl.classList.toggle("rest",s.kind==="rest");pl.classList.toggle("prep",s.kind==="prep");
-  $("pArc").setAttribute("stroke",s.kind==="rest"?"#3ad0c0":s.kind==="prep"?"#ffd23f":"#ff5a36");
-  const shown=s.kind==="work"?s:P.steps.slice(i+1).find(x=>x.kind==="work");FIG.play($("pFig"),shown&&shown.k,shown&&shown.flip);
-  $("pFig").style.opacity=s.kind==="work"?1:.55;
+  const shown=s.kind==="work"?s:P.steps.slice(i+1).find(x=>x.kind==="work");
+  const photo=shown?media($("pMedia"),shown.k,shown.flip):false;
+  $("pMedia").classList.toggle("dim",s.kind!=="work");$("pLegend").style.visibility=photo?"hidden":"visible";
+  const sd=shown&&(shown.name.match(/(gauche|droite)$/)||[])[1];
+  $("pSide").style.display=sd?"block":"none";$("pSide").textContent=sd==="gauche"?"CÔTÉ GAUCHE":"CÔTÉ DROIT";$("pSide").classList.toggle("l",sd==="gauche");
+  $("pNextB").style.display=s.kind!=="work"?"block":"none";
   $("pName").textContent=s.name;$("pCue").textContent=s.cue||"";$("pBlock").textContent=s.block;
   $("pKind").textContent=s.kind==="rest"?"récup":s.kind==="prep"?"départ":"effort";
   const n=P.steps.slice(i+1).find(x=>x.kind==="work");$("pNext").textContent=n?"Ensuite : "+n.name:"Dernier effort !";
@@ -547,7 +589,7 @@ function enter(i){
   $("pStep").textContent=wi+" / "+works;
   if(s.kind==="work"){say(s.name);vib(200);beep(1046,.25)}
   else if(s.kind==="rest"&&s.dur>=10&&n){say((s.dur>=30?s.name+". ":"")+"Ensuite, "+n.name)}
-  else if(s.kind==="prep")say("C'est parti pour "+TYPES[P.type].t);
+  else if(s.kind==="prep"){const g=gear(P.steps);say("C'est parti pour "+TYPES[P.type].t+(g.length?". Prépare : "+g.join(", "):""))}
   draw();
 }
 function tick(){
@@ -559,18 +601,22 @@ function tick(){
 }
 function draw(){
   const s=P.steps[P.i];$("pTime").textContent=Math.max(0,Math.ceil(P.left));
-  $("pArc").setAttribute("stroke-dashoffset",282.74*(1-Math.max(0,P.left)/s.dur));
+  $("pSBar").style.transform="scaleX("+Math.max(0,P.left)/s.dur+")";
   const done=total(P.steps.slice(0,P.i))+(s.dur-P.left),T=total(P.steps);
   $("pBar").style.width=(100*done/T)+"%";$("pTotal").textContent=fmt(Math.max(0,T-done));
 }
-$("pPlay").onclick=()=>{P.paused=!P.paused;$("pPlay").textContent=P.paused?"Reprendre":"Pause";P.last=Date.now();if(!P.paused)lock()};
+function sfx(up){if(!state.settings.beep)return;const f=up?[440,660,880]:[880,620,440];f.forEach((x,k)=>setTimeout(()=>beep(x,.11),k*85))}
+function setPause(v){if(!P)return;P.paused=v;P.last=Date.now();$("player").classList.toggle("paused",v);$("pPlay").textContent=v?"▶ Reprendre":"❚❚ Pause";
+  sfx(!v);vib(v?[60,40,60]:80);try{v?speechSynthesis.cancel():lock()}catch(e){}}
+$("pPlay").onclick=()=>setPause(!P.paused);
+$("pPause").onclick=()=>setPause(false);
 $("pSkip").onclick=()=>{if(P.i+1>=P.steps.length)finish();else enter(P.i+1)};
 $("pPrev").onclick=()=>{if(P.left<P.steps[P.i].dur-2)enter(P.i);else if(P.i>0)enter(P.i-1)};
 $("pQuit").onclick=()=>{const frac=total(P.steps.slice(0,P.i))/total(P.steps);
   sheet(`<h2>Arrêter la séance ?</h2><p class="mute">Tu en es à ${Math.round(frac*100)} %.</p><div class="row"><button class="acc" id="qSave">Arrêter et enregistrer</button><button id="qDrop">Abandonner</button><button class="ghost" id="qBack">Continuer</button></div>`);
   P.paused=true;$("pQuit").blur();
   $("qSave").onclick=()=>{closeSheet();finish(true)};$("qDrop").onclick=()=>{closeSheet();stop()};$("qBack").onclick=()=>{closeSheet();P.paused=false;P.last=Date.now()}};
-function stop(){FIG.stop();clearInterval(P.timer);try{wake&&wake.release()}catch(e){}wake=null;try{speechSynthesis.cancel()}catch(e){}$("player").classList.remove("on");$("player").className="";P=null;render()}
+function stop(){FIG.stop();clearInterval(mediaT);$("player").classList.remove("paused");clearInterval(P.timer);try{wake&&wake.release()}catch(e){}wake=null;try{speechSynthesis.cancel()}catch(e){}$("player").classList.remove("on");$("player").className="";P=null;render()}
 function finish(partial){
   const p=P;clearInterval(p.timer);say(partial?"Séance enregistrée":"Séance terminée. Bravo !");vib([200,100,200]);beep(1318,.4);
   const dur=Math.round((Date.now()-p.started)/1000);
@@ -590,7 +636,7 @@ function finish(partial){
 
 /* ---------- FEUILLES ---------- */
 function sheet(h){$("sheet").innerHTML=h;$("modal").classList.add("on")}
-function closeSheet(){$("modal").classList.remove("on");if(!P)FIG.stop()}
+function closeSheet(){$("modal").classList.remove("on");if(!P){FIG.stop();clearInterval(mediaT)}}
 $("modal").addEventListener("click",e=>{if(e.target.id==="modal"&&!P)closeSheet()});
 function testForm(){
   sheet(`<h2>Nouveau test</h2><label for="tDate">Date</label><input type="date" id="tDate" value="${ymd(new Date())}">
